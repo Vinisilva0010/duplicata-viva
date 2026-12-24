@@ -1,0 +1,12 @@
+overrides:
+  "bn.js@<4.12.3": "4.12.3"
+packageExtensions:
+  "@zerodev/ecdsa-validator":
+    dependencies:
+      tslib: "2.9.1"
+  "@zerodev/sdk":
+    dependencies:
+      tslib: "2.9.1"
+  "@zerodev/permissions":
+    dependencies:
+      tslib: "2.9.1"

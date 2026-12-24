@@ -1,0 +1,44 @@
+// Publica o mock mUSDG e o porte Solidity do motor. Antes: scripts/forge.sh build
+// Uso: RPC_URL=... KEY_FILE=/fora/do/repo node scripts/deploy-testnet.mjs
+import { createPublicClient, createWalletClient, http, formatEther } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { SACADOS, sacadoAccount, demoFile } from "./sacados.mjs";
+
+const { RPC_URL, KEY_FILE, GRACE_SECS = "5" } = process.env;
+const probe = createPublicClient({ transport: http(RPC_URL) });
+const id = await probe.getChainId();
+if (![46630, 421614, 412346, 31337].includes(id)) throw new Error(`chain ${id} não é testnet conhecida`);
+const chain = { id, name: "testnet", nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [RPC_URL] } } };
+const account = privateKeyToAccount(readFileSync(KEY_FILE, "utf8").trim());
+const pub = createPublicClient({ chain, transport: http() });
+const wallet = createWalletClient({ chain, account, transport: http() });
+
+async function deploy(name, args = []) {
+  const art = JSON.parse(readFileSync(new URL(`../contracts/solidity/out/${name}.sol/${name}.json`, import.meta.url)));
+  const hash = await wallet.deployContract({ abi: art.abi, bytecode: art.bytecode.object, args });
+  const r = await pub.waitForTransactionReceipt({ hash });
+  if (r.status !== "success") throw new Error(`deploy ${name} falhou`);
+  console.log(`${name} ${r.contractAddress} tx ${hash}`);
+  return { address: r.contractAddress, tx: hash, block: Number(r.blockNumber) };
+}
+
+const before = await pub.getBalance({ address: account.address });
+const token = await deploy("MockUSDG");
+const engine = await deploy("Engine", [account.address, token.address, account.address, BigInt(GRACE_SECS), 10_000_000n]);
+const out = resolve(process.env.DEPLOY_OUT ?? `deployments/${id}.json`);
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(
+  out,
+  JSON.stringify({ chainId: id, operator: account.address, mockUSDG: token, engine, note: "mUSDG é MOCK; motor é o porte Solidity" }, null, 2) + "\n",
+);
+// Sacados fictícios já cadastrados; só o endereço público é gravado.
+const sacados = SACADOS.map((s) => ({ ...s, address: sacadoAccount(s.slug).address }));
+const { engineAbi } = await import("./abi.mjs");
+for (const s of sacados) {
+  const hash = await wallet.writeContract({ address: engine.address, abi: engineAbi, functionName: "setSacado", args: [s.address, 2_000_000_000_000n] });
+  await pub.waitForTransactionReceipt({ hash });
+}
+writeFileSync(demoFile(out), JSON.stringify({ sacados, notas: {} }, null, 2) + "\n");
+console.log(`gasto: ${formatEther(before - (await pub.getBalance({ address: account.address })))} ETH`);

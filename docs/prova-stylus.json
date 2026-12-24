@@ -1,0 +1,41 @@
+{
+  "data": "2026-12-24T17:27:48.143Z",
+  "programa": "contracts/musdg (9,2 KB)",
+  "fonte": "https://docs.arbitrum.io/notices/stylus-activation-pause-notice",
+  "redes": [
+    {
+      "nome": "Robinhood Chain testnet",
+      "chainId": 46630,
+      "bloco": 168687723,
+      "stylusVersion": 3,
+      "activationGas": "18446744073709551615",
+      "saldoWei": "6217296190000000",
+      "simulacao": "Execution reverted for an unknown reason. | execution reverted",
+      "publicacao": "0x1f547650a56b06f970d67de63a7278f7ec4a55c263e9d597d1db8422e89466a8",
+      "programaEndereco": "0x8361a9a63daa43903f945611480b45ad7eda8c19",
+      "ativacao": "0x516bec3df350ab1a7c03ef1461fadafe3320e4d6153863e00d72ff26e571615d",
+      "ativacaoStatus": "reverted"
+    },
+    {
+      "nome": "Arbitrum Sepolia",
+      "chainId": 421614,
+      "bloco": 340636986,
+      "stylusVersion": 3,
+      "activationGas": "18446744073709551615",
+      "saldoWei": "0",
+      "simulacao": "Execution reverted for an unknown reason. | execution reverted",
+      "ativacao": "não enviada: sem saldo de teste nesta rede"
+    }
+  ],
+  "local": {
+    "onde": "devnode Nitro v3.11.1, ArbOS 61 (LOCAL, não é testnet)",
+    "motor": "contracts/engine: 30,7 KB em 2 fragmentos",
+    "resultado": "scripts/demo.mjs: ciclo completo com assinatura do sacado (ecrecover real) e recusas",
+    "scripts": [
+      "scripts/devnode-up.mjs",
+      "scripts/clone-deployer.mjs",
+      "scripts/deploy.sh",
+      "scripts/demo.mjs"
+    ]
+  }
+}

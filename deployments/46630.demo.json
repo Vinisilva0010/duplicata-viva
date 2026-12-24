@@ -1,0 +1,136 @@
+{
+  "sacados": [
+    {
+      "slug": "ancora",
+      "nome": "Rede Vale Verde (fictícia)",
+      "setor": "varejo alimentar",
+      "rating": "A",
+      "address": "0x75D839d1C944437Ab97C0EEC5803937D70d7A0be"
+    },
+    {
+      "slug": "autopecas",
+      "nome": "Autopeças Serra Azul (fictícia)",
+      "setor": "autopeças",
+      "rating": "B",
+      "address": "0x393B495F57b6756BBEb29cF9ca9A6DFdbaF91f2C"
+    },
+    {
+      "slug": "clinica",
+      "nome": "Clínica Horizonte Claro (fictícia)",
+      "setor": "saúde",
+      "rating": "A",
+      "address": "0xe6314695fB5a85027DA38a6557F2C706A24dd652"
+    },
+    {
+      "slug": "obra",
+      "nome": "Construtora Marco Zero (fictícia)",
+      "setor": "construção",
+      "rating": "B",
+      "address": "0xFa350eA2D29f20c33f0eD124eD40D993A8688790"
+    },
+    {
+      "slug": "textil",
+      "nome": "Confecções Linha Fina (fictícia)",
+      "setor": "têxtil",
+      "rating": "C",
+      "address": "0x7b680c6aFB2C69b6fA129BF63f429f97C1464830"
+    },
+    {
+      "slug": "agro",
+      "nome": "Cooperativa Três Pinheiros (fictícia)",
+      "setor": "agro",
+      "rating": "B",
+      "address": "0xA512de7bE0c188171E6e1c7a9cFb841542C24A02"
+    }
+  ],
+  "notas": {
+    "1": {
+      "numero": "NF 000871/1",
+      "sacadoNome": "Rede Vale Verde (fictícia)",
+      "setor": "varejo alimentar",
+      "rating": "A",
+      "termDays": 60,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "2": {
+      "numero": "NF 002210/3",
+      "sacadoNome": "Cooperativa Três Pinheiros (fictícia)",
+      "setor": "agro",
+      "rating": "B",
+      "termDays": 60,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "3": {
+      "numero": "NF 015408/2",
+      "sacadoNome": "Autopeças Serra Azul (fictícia)",
+      "setor": "autopeças",
+      "rating": "B",
+      "termDays": 50,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "4": {
+      "numero": "NF 000392/1",
+      "sacadoNome": "Clínica Horizonte Claro (fictícia)",
+      "setor": "saúde",
+      "rating": "A",
+      "termDays": 30,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "5": {
+      "numero": "NF 015622/1",
+      "sacadoNome": "Autopeças Serra Azul (fictícia)",
+      "setor": "autopeças",
+      "rating": "B",
+      "termDays": 45,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "6": {
+      "numero": "NF 000417/1",
+      "sacadoNome": "Clínica Horizonte Claro (fictícia)",
+      "setor": "saúde",
+      "rating": "A",
+      "termDays": 35,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "7": {
+      "numero": "NF 007731/4",
+      "sacadoNome": "Construtora Marco Zero (fictícia)",
+      "setor": "construção",
+      "rating": "B",
+      "termDays": 75,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "8": {
+      "numero": "NF 002305/1",
+      "sacadoNome": "Cooperativa Três Pinheiros (fictícia)",
+      "setor": "agro",
+      "rating": "B",
+      "termDays": 90,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "9": {
+      "numero": "NF 000188/2",
+      "sacadoNome": "Confecções Linha Fina (fictícia)",
+      "setor": "têxtil",
+      "rating": "C",
+      "termDays": 40,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "10": {
+      "numero": "NF 000191/1",
+      "sacadoNome": "Confecções Linha Fina (fictícia)",
+      "setor": "têxtil",
+      "rating": "C",
+      "termDays": 45,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    },
+    "11": {
+      "numero": "NF 007650/2",
+      "sacadoNome": "Construtora Marco Zero (fictícia)",
+      "setor": "construção",
+      "rating": "B",
+      "termDays": 40,
+      "fornecedor": "Embalagens Boa Safra (fictícia)"
+    }
+  }
+}

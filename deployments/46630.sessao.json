@@ -1,0 +1,61 @@
+{
+  "motor": "0xc073f3871efaa48c1d185259c97637df12a8500f",
+  "conta": "0xE207eD7177A4481ed5B38Fb1B7f75ab2b8ace26d",
+  "nota": "motor anterior; a regra de session key é a mesma (política ZeroDev, fora do contrato do motor)",
+  "itens": [
+    {
+      "titulo": "Lance dentro do limite (R$ 93.800 + garantia R$ 5.000)",
+      "detalhe": "aceito",
+      "tx": "0xca60a2aff8476b3126fb49d593a957746b14b7267c553274ec5a55ad71f469d4",
+      "resultado": "sucesso"
+    },
+    {
+      "titulo": "Adiantamento acima do teto (R$ 96.000 > 95.000)",
+      "detalhe": "recusado na validação: AA23 reverted",
+      "tx": "0xc5aaa5da235b5f6e727b9c9c40448a1762136823a5375f420960d007434944ab",
+      "resultado": "recusada"
+    },
+    {
+      "titulo": "Garantia acima do teto (R$ 6.000 > 5.000)",
+      "detalhe": "recusado na validação: AA23 reverted",
+      "tx": "0xd687381941b4340cd16a4889028d051c08e7608ab8b18bae024c32da8babd2ee",
+      "resultado": "recusada"
+    },
+    {
+      "titulo": "Outro sacado",
+      "detalhe": "recusado na validação: AA23 reverted",
+      "tx": "0x8b99ac1995e5cd431cfce2b1ae4939821d7c00bccfd976ed57c4d668d31bfe6b",
+      "resultado": "recusada"
+    },
+    {
+      "titulo": "Outro método (approve no token)",
+      "detalhe": "recusado na validação: AA23 reverted",
+      "tx": "0x639be1a314c2b1afd4f8666f199688733bea2797ce33bba61c2d8a11785195a5",
+      "resultado": "recusada"
+    },
+    {
+      "titulo": "Session key expirada",
+      "detalhe": "recusado na validação: AA22 expired or not due",
+      "tx": "0xdeb5222cc8a346d468fa1ab47b2882826cf45b33510a77e450aaca4b7194c1c5",
+      "resultado": "recusada"
+    },
+    {
+      "titulo": "Controle no mesmo leilão, dentro do limite",
+      "detalhe": "aceito",
+      "tx": "0x4d3b21240b4972a0cc8ba26115f6e9190a7e25aca9735fb7a9b512cb0cd295da",
+      "resultado": "sucesso"
+    },
+    {
+      "titulo": "Revogação pelo dono (invalidateNonce)",
+      "detalhe": "aceito",
+      "tx": "0x54636daff87d80a49cb4b0533e8a61ba7747e1e22e58b0d064639e4170c2789a",
+      "resultado": "sucesso"
+    },
+    {
+      "titulo": "Lance depois da revogação",
+      "detalhe": "recusado na validação: AA23 reverted",
+      "tx": "0x33cdf03a8ba8724e97b260d5ef21bc8c3154a982f5e5a17de00281f5e8a1e964",
+      "resultado": "recusada"
+    }
+  ]
+}

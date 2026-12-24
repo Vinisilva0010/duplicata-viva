@@ -6,3 +6,7 @@ target/
 !.env.example
 *.log
 .DS_Store
+contracts/solidity/out/
+contracts/solidity/cache/
+.data/
+next-env.d.ts
