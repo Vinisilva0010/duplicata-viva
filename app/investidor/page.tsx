@@ -24,9 +24,9 @@ export default async function Investor({ searchParams }: { searchParams: Promise
       <Notice q={q} />
       <div className="box warn">
         Risco: a garantia do agente cobre só a primeira perda (cerca de 3% a 5% da face). Acima disso o prejuízo é seu, até 100% do aporte. Não há promessa de rendimento.
-        Câmbio: o recebível é em reais; sem hedge a variação é sua. Custo estimado de hedge (simulado, não descontado nas contas abaixo): ~{HEDGE_PCT_60D}% em 60 dias.
+        Câmbio: o recebível é em reais; sem hedge a variação é sua. Custo estimado de hedge (simulado, não descontado nas contas abaixo): ~{HEDGE_PCT_60D.toLocaleString("pt-BR")}% em 60 dias.
       </div>
-      <h2>Captações abertas (fração mínima 50 mUSDG)</h2>
+      <h2>Captações abertas (fração mínima {Number((await read<any[]>("config"))[4]) / 1e6} mUSDG)</h2>
       {!open.length ? <Empty>Nenhuma captação aberta.</Empty> : (
         <Table head={["Duplicata", "Falta", "Retorno bruto se pago integral", "Perda coberta até", "Aportar (mUSDG)"]}>
           {open.map((i) => (

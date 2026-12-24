@@ -18,6 +18,7 @@ Protótipo em testnet, **sem valor real**. Detalhes e limites em `RELATORIO-FINA
 
 ```
 pnpm install --frozen-lockfile
+pnpm dev               # interface em http://127.0.0.1:3000 lendo a testnet (liga o proxy de DNS sozinho)
 pnpm demo              # fork local da testnet, sem saldo nem conta
 pnpm demo --testnet    # precisa de ETH de teste (variáveis em .env.example)
 scripts/check.sh       # testes e build

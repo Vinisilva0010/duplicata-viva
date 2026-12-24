@@ -10,7 +10,8 @@ export default async function Supplier({ searchParams }: { searchParams: Promise
   const mine = all.filter((i) => i.supplier === me);
   const receipts = log.filter((l) => l.eventName === "Released");
   const corrections = load().corrections;
-  const now = Date.now() / 1000;
+  // relógio da cadeia, não o do computador: é o que o contrato usa para liberar o aceite
+  const now = Number((await pub.getBlock()).timestamp);
   // Prazo de aceite vencido: o contrato não devolve a janela, então pergunta a ele.
   const lapsed = new Set(
     (await Promise.all(

@@ -6,6 +6,8 @@ import { noteOf } from "../lib/store";
 import { Board } from "./board";
 import { Empty, InvLink, Money, Status, Table } from "../ui";
 
+const pct = (bps: bigint) => (Number(bps) / 100).toLocaleString("pt-BR");
+
 export default async function Console() {
   const addr = await agentAddresses();
   const sacado = actors().sacado.address;
@@ -18,7 +20,7 @@ export default async function Console() {
         {NAMES.map((n, k) => {
           const [limit, locked, settled, cuts, total] = infos[k];
           return (
-            <div key={n} className="box">
+            <div key={n} className="titulo">
               <b>Agente {n}</b> <Link href={`/prova/agente/${addr[n]}`}>{short(addr[n])}</Link>
               <table><tbody>
                 <tr><th>Session key</th><td>só <code>bid</code>, só este sacado, expira em até 48 h</td></tr>
@@ -27,7 +29,7 @@ export default async function Console() {
                 <tr><th>Garantia travada</th><td>{brl(locked)}</td></tr>
                 <tr><th>Liquidadas / com corte</th><td>{String(settled)} / {String(cuts)}</td></tr>
                 <tr><th>Total cortado</th><td>{brl(total)}</td></tr>
-                <tr><th>Preço (a.m.)</th><td>base {Number(AGENTS[n].baseBps) / 100}% + risco A/B/C {Object.values(RATING_BPS).map((v: any) => Number(v) / 100).join("/")}% + histórico {Number(history / 100n) / 100}%</td></tr>
+                <tr><th>Preço (a.m.)</th><td>base {pct(AGENTS[n].baseBps)}% + risco A/B/C {Object.values(RATING_BPS).map((v: any) => pct(v)).join(" / ")}% + histórico {pct(history / 100n)}%</td></tr>
               </tbody></table>
             </div>
           );

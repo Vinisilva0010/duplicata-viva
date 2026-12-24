@@ -1,0 +1,14 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const ITEMS = [["/", "Leilões"], ["/fornecedor", "Fornecedor"], ["/investidor", "Investidor"], ["/agentes", "Agentes"], ["/atrasos", "Atrasos e disputas"], ["/operacao", "Operação"]];
+
+export function Nav() {
+  const path = usePathname();
+  return (
+    <nav>
+      {ITEMS.map(([h, t]) => <Link key={h} href={h} aria-current={path === h ? "page" : undefined}>{t}</Link>)}
+    </nav>
+  );
+}

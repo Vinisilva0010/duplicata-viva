@@ -1,26 +1,27 @@
 import Link from "next/link";
 import "./globals.css";
 import { ENGINE, EXPLORER, NETWORK, short } from "./lib/chain";
+import { Nav } from "./nav";
 
 export const metadata = { title: "Duplicata Viva — protótipo em testnet" };
 export const dynamic = "force-dynamic";
 export const viewport = { width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const nav = [["/", "Leilões"], ["/fornecedor", "Fornecedor"], ["/investidor", "Investidor"], ["/agentes", "Agentes"], ["/atrasos", "Atrasos e disputas"], ["/operacao", "Operação"]];
   return (
     <html lang="pt-BR">
       <body>
         <header>
-          <b>DUPLICATA VIVA</b>
-          {nav.map(([h, t]) => <Link key={h} href={h}>{t}</Link>)}
-          <span className="mut">{NETWORK} · motor {EXPLORER ? <a href={`${EXPLORER}/address/${ENGINE}`}>{short(ENGINE)}</a> : short(ENGINE)}</span>
+          <div className="wrap">
+            <Link className="marca" href="/">Duplicata Viva<small>borderô em testnet</small></Link>
+            <Nav />
+          </div>
         </header>
-        <div className="sim">
-          Protótipo sem valor real e sem oferta. SIMULADO: notas, sacado, risco, câmbio (R$ 5,00 = 1 mUSDG), hedge, registradora e prazos comprimidos. mUSDG é token MOCK.
-          Motor em testnet: porte Solidity da referência Rust/Stylus.
-        </div>
-        <main>{children}</main>
+        <main className="wrap">{children}</main>
+        <footer className="wrap">
+          Protótipo sem valor real e sem oferta. <b>Simulado:</b> nota, sacado, risco, câmbio (R$ 5,00 = 1 mUSDG), hedge, registradora e prazo. <b>mUSDG é mock.</b>{" "}
+          {NETWORK} · motor em Solidity (referência Rust/Stylus) {EXPLORER ? <a href={`${EXPLORER}/address/${ENGINE}`}>{short(ENGINE)}</a> : short(ENGINE)}
+        </footer>
       </body>
     </html>
   );

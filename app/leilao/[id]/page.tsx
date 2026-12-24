@@ -5,7 +5,7 @@ import { noteOf } from "../../lib/store";
 import { agentAddresses, CAPS } from "../../lib/agents";
 import { lifecycle, overLimit, runAgents } from "../../lib/actions";
 import { Clock, Live } from "../../clock";
-import { Empty, Notice, Status, Table, Tx } from "../../ui";
+import { Empty, Notice, Stamp, Status, Table, Tx } from "../../ui";
 import { Waterfall } from "../../waterfall";
 
 export default async function Room({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
@@ -49,7 +49,7 @@ export default async function Room({ params, searchParams }: { params: Promise<{
                 <td>{brl(advance)} + 0,5 × {brl(countedCollateral(i.face, collateral))}</td>
                 <td className="n">{brl(score(i.face, advance, collateral))}</td>
                 <td className="n">{brl(score(i.face, advance, collateral) - fee(i.face))}</td>
-                <td>{best ? <span className="ok">vencendo</span> : <span className="mut">superado / liberado</span>}</td>
+                <td>{best ? <Stamp tone="ok">{i.status === 3 ? "vencendo" : "venceu"}</Stamp> : <Stamp tone="pend">superado</Stamp>}</td>
                 <td><Tx hash={l.hash} /></td>
               </tr>
             );
@@ -72,8 +72,8 @@ export default async function Room({ params, searchParams }: { params: Promise<{
               <tr><th>Adiantamento</th><td className="n">{brl(i.advance)}</td></tr>
               <tr><th>Taxa da plataforma 0,35%</th><td className="n">− {brl(fee(i.face))}</td></tr>
               <tr><th>Recebe</th><td className="n ok">{brl(i.advance - fee(i.face))} ({usdg(i.advance - fee(i.face))})</td></tr>
-              <tr><th>Custo efetivo</th><td className="n">{monthlyCost(i.face, i.advance - fee(i.face), note.termDays).toFixed(2)}% a.m.</td></tr>
-              <tr><th>Primeira perda coberta</th><td className="n">{brl(i.collateral)} ({((toBrl(i.collateral) / toBrl(i.face)) * 100).toFixed(1)}% da face)</td></tr>
+              <tr><th>Custo efetivo</th><td className="n">{monthlyCost(i.face, i.advance - fee(i.face), note.termDays).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}% a.m.</td></tr>
+              <tr><th>Primeira perda coberta</th><td className="n">{brl(i.collateral)} ({((toBrl(i.collateral) / toBrl(i.face)) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% da face)</td></tr>
               <tr><th>Captado</th><td className="n">{usdg(i.funded)} de {usdg(i.advance)}</td></tr>
             </tbody></table>
           </div>

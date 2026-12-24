@@ -12,7 +12,7 @@ const ERRORS: Record<string, string> = {
   WrongState: "A duplicata não está no estado que permite esta ação.",
   NotFunded: "Repasse recusado: o financiamento ainda não está completo.",
   TooEarly: "Ainda é cedo para esta ação.", TooLate: "O prazo desta ação já passou.",
-  BadAmount: "Valor inválido (acima do que falta ou abaixo da fração mínima de 50 mUSDG).",
+  BadAmount: "Valor inválido (acima do que falta ou abaixo da fração mínima).",
   BadParams: "Termos inválidos.", Paused: "Plataforma em pausa de emergência.", Nothing: "Não há nada a fazer aqui.",
   SacadoLimit: "O limite de exposição deste sacado seria ultrapassado.", NotAllowed: "Sem permissão.",
 };

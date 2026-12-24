@@ -18,7 +18,7 @@ export default async function Late() {
       {!late.length ? <Empty>Nenhum atraso.</Empty> : (
         <div className="grid">
           {late.map((i) => (
-            <div key={String(i.id)} className="box">
+            <div key={String(i.id)} className="titulo">
               <InvLink id={i.id} label={noteOf(i.id).numero} /> · <Status s={i.status} />
               <Waterfall i={i} paid={i.paid} />
             </div>

@@ -10,7 +10,7 @@ Concluído. O que falta para produção está em `RELATORIO-FINAL.md`. PR #1 seg
 - [x] Fase 1 — verificações, contrato em testnet (porte Solidity) e session key com teto falhando em transação real
 - [x] Fase 2 — motor Stylus + mock mUSDG; 6 testes do núcleo e 16 do motor passando (ataque 2, da session key, é da fase 3)
 - [x] Fase 3 — agente (`agent/`) com preço explicável e session key provada no testnet
-- [x] Fase 4 — interface Next.js ligada à testnet, exercitada por `scripts/ui-e2e.mjs` (sem revisão visual em navegador)
+- [x] Fase 4 — interface Next.js ligada à testnet, exercitada por `scripts/ui-e2e.mjs` (redesenho "borderô vivo" revisado no Chrome, capturas em `docs/screenshots/`)
 - [x] Fase 5 — `pnpm demo` (local e `--testnet`) e `RELATORIO-FINAL.md`
 
 ## Bloqueios
@@ -21,4 +21,5 @@ Nenhum ativo. Stylus em testnet pública segue pausado (contornado pela decisão
 
 - Devnode: `docker run -d --rm --name dv-devnode -p 127.0.0.1:8547:8547 offchainlabs/nitro-node:v3.11.1-8512b8c --dev --http.addr 0.0.0.0 --http.api=net,web3,eth,debug,arb`, depois subir ArbOS para 61 e permitir 4 fragmentos (`ArbOwner`, conta pública de dev da documentação Arbitrum).
 - `scripts/clone-deployer.mjs`, `scripts/deploy.sh`, `scripts/demo.mjs` (variáveis no topo de cada um). Falta juntar em um comando único (fase 5).
-- `scripts/rpc-proxy.mjs`: só se o DNS local não resolver `*.robinhood.com`.
+- `pnpm dev` / `pnpm start` (`scripts/web.mjs`) ligam `scripts/rpc-proxy.mjs` sozinhos se o DNS não resolver `*.robinhood.com`.
+- Revisão visual feita com o Chrome do Windows em modo headless; a tela de erro e o "Tentar de novo" foram testados lá.

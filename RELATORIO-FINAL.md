@@ -47,10 +47,11 @@ Roteiro de 3 minutos ao vivo: Fornecedor (enviar, reenviar e ver a recusa) → O
 
 ## Limitações conhecidas
 
+- **Fração mínima:** o plano fala em US$ 50; os contratos publicados (`deploy-testnet.mjs`, `deploy.sh`) usam 10 mUSDG (R$ 50 na escala simulada). Os testes de contrato usam 50. É parâmetro de deploy, ainda não corrigido.
 - **Operador confiável:** cadastra sacado, calcula o HMAC, registra e, no MVP, custodia a assinatura do sacado. Pode inventar uma duplicata.
 - 5% de garantia cobre só a primeira perda. Conluio fornecedor + sacado passa pela trava.
 - A interface **não tem autenticação**: assina com as carteiras de teste e só atende `127.0.0.1`. Não publicar em servidor.
-- A tela não foi revisada visualmente em navegador nem em celular; foi testada por HTTP (formulários e conteúdo).
+- A tela foi revisada no Chrome (desktop e quadro de 390 px, capturas em `docs/screenshots/`); não foi testada em aparelho celular real nem em Safari/Firefox.
 - A interface lê todos os eventos e até 60 duplicatas a cada carga: serve para demo, não para escala.
 - O preço do agente muda depois de um calote do sacado (histórico). Para reproduzir 93.800 × 94.200, use deploy novo, como o demo faz.
 - Captação que falha é final para aquela duplicata; pagamento após a liquidação é tratado fora da cadeia; não há anti-lance de último segundo.
