@@ -2,12 +2,12 @@
 
 Estado inicial (23/12/2026): plano, validação de desenho, arquitetura, tarefas, skill, regras de segurança e de orçamento de crédito e instruções mestras prontos neste repositório público. Nenhum código construído, nada inscrito, nenhum gasto. O crédito do dono também serve ao trabalho dele na Aporia e a outro hackathon: este projeto trabalha com orçamento apertado, conforme `docs/seguranca-e-credito.md`.
 
-Próximo passo: o dono decide A ou B em `docs/decisoes/0002-stylus-ativacao-pausada.md` e põe ETH de testnet na carteira do projeto. Depois: session key (fase 3), interface (fase 4), demo e relatório (fase 5).
+Próximo passo: session key ZeroDev contra o motor publicado (fase 3), depois interface (fase 4) e demo/relatório (fase 5). Prova: `docs/prova-testnet.md`.
 
 ## Marcos
 
 - [x] Fase 0 — desenho validado (`docs/decisoes/0001-validacao-desenho.md`, sem FATAL)
-- [ ] Fase 1 — verificações feitas; **prova em testnet bloqueada** (ver Bloqueios)
+- [ ] Fase 1 — verificações e contrato em testnet (porte Solidity) feitos; falta a session key
 - [x] Fase 2 — motor Stylus + mock mUSDG; 6 testes do núcleo e 16 do motor passando (ataque 2, da session key, é da fase 3)
 - [ ] Fase 3 — agente com session key limitada
 - [ ] Fase 4 — interface completa
@@ -15,8 +15,7 @@ Próximo passo: o dono decide A ou B em `docs/decisoes/0002-stylus-ativacao-paus
 
 ## Bloqueios
 
-1. **Stylus:** ativação de contrato novo pausada no Robinhood testnet e no Arbitrum Sepolia. Destrava: decisão do dono (0002) ou a rede reabrir.
-2. **Gás de testnet:** o faucet exige navegador. Destrava: o dono pedir ETH de teste para o endereço da carteira do projeto (chave fora do repositório, em `~/.duplicata-viva/operator.key`).
+Nenhum ativo. Stylus em testnet pública segue pausado (contornado pela decisão 0002); ETH de teste recebido.
 
 ## Retomada local
 

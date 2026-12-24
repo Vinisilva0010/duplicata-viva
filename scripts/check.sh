@@ -22,6 +22,12 @@ for manifest in contracts/*/Cargo.toml; do
   ran=1
 done
 
+if [ -f contracts/solidity/foundry.toml ]; then
+  echo "== forge test (porte Solidity) =="
+  scripts/forge.sh test
+  ran=1
+fi
+
 if [ -f package.json ]; then
   if [ -f pnpm-lock.yaml ]; then PM=pnpm; elif [ -f yarn.lock ]; then PM=yarn; else PM=npm; fi
   for script in test build lint; do

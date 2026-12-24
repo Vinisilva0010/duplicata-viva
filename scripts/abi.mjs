@@ -16,6 +16,7 @@ export const engineAbi = parseAbi([
   "function config() view returns (address, address, address, uint256, uint256, bool, uint256)",
   "function invoice(uint256 id) view returns (uint8, address, address, bytes32, uint256, uint256, uint256, uint256, uint256)",
   "function position(uint256 id) view returns (address, uint256, uint256, uint256, uint256, uint256)",
+  "function agentInfo(address agent, address sacado) view returns (uint256, uint256, uint256, uint256, uint256)",
   "function creditOf(address account) view returns (uint256)",
   "error NotAllowed()",
   "error WrongState(uint8 status)",

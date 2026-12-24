@@ -1,0 +1,13 @@
+{
+  "chainId": 46630,
+  "operator": "0xC558e348a104f32f4c2dFf71509C73858F2c3Db6",
+  "mockUSDG": {
+    "address": "0xecee5a2c948296be478f5bef3aa06827cb62f311",
+    "tx": "0xc6fd3e57377e9118b926edadf127f4d3482a5c1eabe8328ea5ff0619e5e61816"
+  },
+  "engine": {
+    "address": "0xc073f3871efaa48c1d185259c97637df12a8500f",
+    "tx": "0xd92a4a0a1a5f39b401855292f7f4e07f4614aef3dffd40efb56f32bb9d45449c"
+  },
+  "note": "mUSDG é MOCK; motor é o porte Solidity"
+}

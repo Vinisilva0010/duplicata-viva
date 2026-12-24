@@ -1,6 +1,6 @@
 # 0002 — Ativação Stylus pausada nas testnets públicas
 
-Data: 24/12/2026. Status: **aguardando decisão do dono**.
+Data: 24/12/2026. Status: **decidido pelo dono: alternativa A**, com porte mínimo, sem funcionalidade nova. Rust/Stylus continua sendo a referência; `contracts/solidity` só muda para acompanhá-la.
 
 ## Fato
 
@@ -19,4 +19,4 @@ Num devnode Nitro local (`offchainlabs/nitro-node:v3.11.1-8512b8c`, ArbOS elevad
 - **A (recomendada):** portar o motor para Solidity, com a mesma ABI e os mesmos casos de teste, e publicar no Robinhood testnet. O motor Rust/Stylus continua no repositório, demonstrado no devnode. Ganha prova pública e session key contra o contrato real. Custa duas implementações para manter.
 - **B:** só Stylus, demo no devnode local, publicar quando a ativação voltar. Mais barato; sem prova pública do mecanismo.
 
-É o critério (e) da decisão 0001. Não foi aplicado sem o dono porque o CLAUDE.md manda perguntar quando a documentação contradiz premissa central.
+É o critério (e) da decisão 0001. Executado em 24/12/2026: ver `docs/prova-testnet.md`.
