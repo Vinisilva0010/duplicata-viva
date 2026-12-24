@@ -3,6 +3,8 @@
 # Atualize conforme a stack real entrar no repositório.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Pouca RAM: limita o paralelismo do rustc.
+export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}"
 
 ran=0
 

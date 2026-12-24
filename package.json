@@ -1,0 +1,9 @@
+{
+  "name": "duplicata-viva",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {
+    "viem": "2.58.15"
+  }
+}
