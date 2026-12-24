@@ -1,6 +1,6 @@
 # Tarefas e critério de pronto
 
-- [ ] Fase 0 — Validar o desenho: `docs/decisoes/0001-validacao-desenho.md` com veredito por item, correções aplicadas nos docs e commit. Pronto quando não houver FATAL sem correção, ou quando o relatório final explicar o furo fatal com prova.
+- [x] Fase 0 — Validar o desenho: `docs/decisoes/0001-validacao-desenho.md` com veredito por item, correções aplicadas nos docs e commit. Pronto quando não houver FATAL sem correção, ou quando o relatório final explicar o furo fatal com prova.
 - [ ] Fase 1 — Verificações oficiais e prova mínima: `docs/verificacoes.md` com fonte/URL/data de Stylus, Robinhood Chain testnet, USDG testnet e ZeroDev; contrato Rust mínimo em testnet; session key com teto falhando acima do limite em transação real. Mock rotulado onde não houver oficial.
 - [ ] Fase 2 — Contratos do mecanismo com testes dos sete ataques de `docs/arquitetura-e-testes.md` passando.
 - [ ] Fase 3 — Agente de precificação com session key limitada dando lance real em testnet e falhando acima do teto.
