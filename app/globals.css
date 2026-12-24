@@ -146,3 +146,6 @@ header nav{margin-left:0}
 textarea{width:100%;font-size:11px}
 details{margin:12px 0}summary{cursor:pointer;font-weight:700}
 ul{padding-left:20px;margin:0 0 12px}
+
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-bottom:12px}
+.tres>*{margin:0}.tres ul{margin:10px 0 0;font-size:16px;font-weight:700}

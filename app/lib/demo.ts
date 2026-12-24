@@ -8,6 +8,6 @@ export type Sacado = { slug: string; address: `0x${string}`; nome: string; setor
 type Demo = { sacados: Sacado[]; notas: Record<string, Note> };
 
 export function demo(): Demo {
-  const file = join(process.cwd(), (process.env.DEPLOYMENT ?? "deployments/46630.json").replace(/\.json$/, ".demo.json"));
+  const file = join(/*turbopackIgnore: true*/ process.cwd(), (process.env.DEPLOYMENT ?? "deployments/46630.json").replace(/\.json$/, ".demo.json"));
   return existsSync(file) ? { sacados: [], notas: {}, ...JSON.parse(readFileSync(file, "utf8")) } : { sacados: [], notas: {} };
 }

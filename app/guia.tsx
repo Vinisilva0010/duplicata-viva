@@ -38,7 +38,11 @@ export function Guia() {
     let visto = false;
     try { visto = localStorage.getItem(VISTO) === "1"; } catch {}
     if (q !== null) { if (+q >= 1 && +q <= PASSOS.length) setPasso(+q - 1); }
-    else if (!visto && !location.pathname.startsWith("/s/")) setPasso(0);
+    else if (!visto) {
+      // Sozinho, nunca tira a pessoa da tela em que ela chegou.
+      const aqui = passoDaTela(location.pathname);
+      if (location.pathname === "/" || aqui > 0) setPasso(aqui);
+    }
     const ouvir = (e: Event) => abrir((e as CustomEvent<number | null>).detail ?? passoDaTela(location.pathname));
     window.addEventListener("guia", ouvir);
     return () => window.removeEventListener("guia", ouvir);

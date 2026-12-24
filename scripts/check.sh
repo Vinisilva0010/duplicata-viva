@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # Pouca RAM: limita o paralelismo do rustc.
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}"
+# Fora do repositório: target dentro dele faz o build da interface estourar a RAM.
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/dv-target}"
 
 ran=0
 

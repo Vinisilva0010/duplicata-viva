@@ -15,7 +15,7 @@ type Store = {
   corrections: Record<string, string>;
 };
 
-const dir = join(process.cwd(), ".data");
+const dir = join(/*turbopackIgnore: true*/ process.cwd(), ".data");
 const file = () => join(dir, `${CHAIN_ID}-${ENGINE.slice(2, 10)}.json`);
 
 export function load(): Store {

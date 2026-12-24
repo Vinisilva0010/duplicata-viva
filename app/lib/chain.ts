@@ -13,7 +13,7 @@ export const STATUS = ["—", "Aguardando sacado", "Contestada", "Em leilão", "
 export const engineAbi = [...(baseAbi as readonly any[]), ...eventsAbi] as any;
 export { tokenAbi };
 
-const deployment = JSON.parse(readFileSync(join(process.cwd(), process.env.DEPLOYMENT ?? "deployments/46630.json"), "utf8"));
+const deployment = JSON.parse(readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), process.env.DEPLOYMENT ?? "deployments/46630.json"), "utf8"));
 export const ENGINE = deployment.engine.address as Address;
 export const TOKEN = deployment.mockUSDG.address as Address;
 export const CHAIN_ID = deployment.chainId as number;
