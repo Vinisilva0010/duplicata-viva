@@ -2,14 +2,14 @@
 
 Estado inicial (23/12/2026): plano, validação de desenho, arquitetura, tarefas, skill, regras de segurança e de orçamento de crédito e instruções mestras prontos neste repositório público. Nenhum código construído, nada inscrito, nenhum gasto. O crédito do dono também serve ao trabalho dele na Aporia e a outro hackathon: este projeto trabalha com orçamento apertado, conforme `docs/seguranca-e-credito.md`.
 
-Próximo passo: session key ZeroDev contra o motor publicado (fase 3), depois interface (fase 4) e demo/relatório (fase 5). Prova: `docs/prova-testnet.md`.
+Próximo passo: interface (fase 4), depois demo de um comando e `RELATORIO-FINAL.md` (fase 5). Provas: `docs/prova-testnet.md`.
 
 ## Marcos
 
 - [x] Fase 0 — desenho validado (`docs/decisoes/0001-validacao-desenho.md`, sem FATAL)
-- [ ] Fase 1 — verificações e contrato em testnet (porte Solidity) feitos; falta a session key
+- [x] Fase 1 — verificações, contrato em testnet (porte Solidity) e session key com teto falhando em transação real
 - [x] Fase 2 — motor Stylus + mock mUSDG; 6 testes do núcleo e 16 do motor passando (ataque 2, da session key, é da fase 3)
-- [ ] Fase 3 — agente com session key limitada
+- [x] Fase 3 — agente (`agent/`) com preço explicável e session key provada no testnet
 - [ ] Fase 4 — interface completa
 - [ ] Fase 5 — demo repetível e relatório final
 
