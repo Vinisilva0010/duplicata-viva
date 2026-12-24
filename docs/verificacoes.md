@@ -59,3 +59,10 @@ Fonte: https://docs.paxos.com/guides/stablecoin/usdg/testnet
 - ArbOS 61 nas duas; `getMaxStylusContractFragments()` = 4. O motor tem 28,5 KB (2 fragmentos).
 - Build: `alloy-*` e `syn-solidity` fixados em 1.5.7 (1.8 quebra o `stylus-proc` 0.10.10). Binaryen não é necessário.
 - Máquina com 3,7 GB de RAM: usar `CARGO_BUILD_JOBS=3`.
+
+## Rodada de 24/12/2026 (hackathon)
+
+- Stylus: `cargo stylus check` e transação de ativação nas testnets: pausado. `docs/prova-stylus.json`.
+- USDG: contrato oficial conferido na rede (símbolo USDG, 6 casas); saldo da carteira de teste 0.
+- Juros: BCB SGS 20719, API `api.bcb.gov.br/dados/serie/bcdata.sgs.20719/dados`: 18,28% a.a. em 10/2026.
+- Concorrentes: `docs/preco-e-concorrentes.md`.

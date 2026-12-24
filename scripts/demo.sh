@@ -4,7 +4,7 @@
 #
 #   pnpm demo              rede LOCAL (fork da testnet; sem saldo, sem conta)
 #   pnpm demo --testnet    Robinhood testnet (precisa de ETH de teste na chave)
-#   --e2e                  depois, percorre o ciclo pelos formulários da interface
+#   --e2e                  em vez de semear, percorre o ciclo pelos formulários (teste)
 #   --exit                 encerra ao terminar (senão a interface fica no ar)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -55,9 +55,12 @@ export DEPLOY_OUT=".data/deployment-$MODE.json" DEPLOYMENT=".data/deployment-$MO
 rm -f .data/deployment-"$MODE"*.json   # reset limpo
 [ "$MODE" = local ] && rm -f .data/31337-*.json
 node scripts/deploy-testnet.mjs >.data/deploy.log 2>&1 || { tail -20 .data/deploy.log; exit 1; }
-echo "== semeando duplicatas de demonstração (uns 6 minutos)"
-node scripts/seed.mjs >.data/seed.log 2>&1 || { tail -20 .data/seed.log; exit 1; }
-tail -1 .data/seed.log
+# O teste pela interface precisa de motor limpo: o histórico semeado muda o preço dos agentes.
+if [ "$E2E" = 0 ]; then
+  echo "== semeando duplicatas de demonstração (uns 6 minutos)"
+  node scripts/seed.mjs >.data/seed.log 2>&1 || { tail -20 .data/seed.log; exit 1; }
+  tail -1 .data/seed.log
+fi
 node_modules/.bin/next start -H 127.0.0.1 -p "${PORT:-3000}" >.data/app.log 2>&1 & PIDS+=($!)
 export APP="http://127.0.0.1:${PORT:-3000}"
 wait_http "$APP"

@@ -63,7 +63,9 @@ export function Guia() {
         rolou = true;
         const r = el.getBoundingClientRect();
         const topo = window.innerWidth <= 760 || r.height > window.innerHeight * 0.5 ? 12 : (window.innerHeight - r.height) / 3;
-        window.scrollBy({ top: r.top - topo });
+        // Quadro já à vista na primeira tela: não rola, para o mecanismo acima continuar visível.
+        const jaVisivel = alvo[1] === "quadro" && window.innerWidth > 760 && window.scrollY === 0 && r.top < window.innerHeight * 0.75;
+        if (!jaVisivel) window.scrollBy({ top: r.top - topo });
       }
       setBox(el.getBoundingClientRect());
     };
@@ -93,7 +95,7 @@ export function Guia() {
   if (!mobile && box) {
     const left = Math.min(Math.max(12, box.left), vw.w - 476);
     if (vw.h - box.bottom > 230) { pos = { left, top: box.bottom + 14 }; seta = "cima"; }
-    else if (box.top > 230) { pos = { left, bottom: vw.h - box.top + 14 }; seta = "baixo"; }
+    else if (box.top > 230 && box.bottom <= vw.h) { pos = { left, bottom: vw.h - box.top + 14 }; seta = "baixo"; }
   }
   return (
     <>
