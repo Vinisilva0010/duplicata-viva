@@ -58,7 +58,7 @@ export async function Featured() {
       </ol>
       <div className="duo">
         <section className="titulo" data-guia="duplicata">
-          <div className="cab"><b>Leilão · face {reais(i.face)}</b><span className="mut">pontos = adianta + ½ garantia</span></div>
+          <div className="cab"><b>Leilão · face {reais(i.face)}</b><span className="mut">pontos = adianta + ½ garantia · <Link href="/custo">quanto custa</Link></span></div>
           <div className="ab" data-guia="agentes">
             {offers.map((o, k) => (
               <div key={o.name} className={k === win ? "venceu" : ""}>

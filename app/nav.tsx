@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const ITEMS = [["/", "Leilões"], ["/fornecedor", "Fornecedor"], ["/investidor", "Investidor"], ["/agentes", "Agentes"], ["/atrasos", "Atrasos e disputas"], ["/operacao", "Operação"], ["/prova", "Prova pública"]];
+const ITEMS = [["/", "Leilões"], ["/fornecedor", "Fornecedor"], ["/investidor", "Investidor"], ["/agentes", "Agentes"], ["/custo", "Custo"], ["/atrasos", "Atrasos e disputas"], ["/operacao", "Operação"], ["/prova", "Prova pública"]];
 
 export function Nav() {
   const path = usePathname();
