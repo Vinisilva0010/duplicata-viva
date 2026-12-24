@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { actors, allInvoices, brl, entitlement, events, read, usdg } from "../lib/chain";
+import { enderecos, allInvoices, brl, entitlement, events, read, usdg } from "../lib/chain";
 import { noteOf } from "../lib/store";
 import { investorAction } from "../lib/actions";
 import { Live } from "../clock";
@@ -11,7 +11,7 @@ const HEDGE_PCT_60D = 1.5;
 export default async function Investor({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; quem?: string }> }) {
   const q = await searchParams;
   const who = q.quem === "2" ? "2" : "1";
-  const me = actors()[who === "2" ? "investor2" : "investor1"].address;
+  const me = enderecos()[who === "2" ? "investor2" : "investor1"];
   const [all, log] = await Promise.all([allInvoices(), events()]);
   const mine = (await Promise.all(all.map(async (i) => ({ i, c: await read<bigint>("contribution", [i.id, me]) }))));
   const open = all.filter((i) => i.status === 4);

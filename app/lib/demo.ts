@@ -5,7 +5,9 @@ import { join } from "node:path";
 import type { Note } from "./store";
 
 export type Sacado = { slug: string; address: `0x${string}`; nome: string; setor: string; rating: "A" | "B" | "C" };
-type Demo = { sacados: Sacado[]; notas: Record<string, Note> };
+/** Endereços públicos das carteiras de teste, para ler sem a chave. */
+export type Publico = Record<"A" | "B" | "fornecedor" | "investidor1" | "investidor2", `0x${string}`>;
+type Demo = { publico?: Publico; sacados: Sacado[]; notas: Record<string, Note> };
 
 export function demo(): Demo {
   const file = join(/*turbopackIgnore: true*/ process.cwd(), (process.env.DEPLOYMENT ?? "deployments/46630.json").replace(/\.json$/, ".demo.json"));

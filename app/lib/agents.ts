@@ -4,7 +4,8 @@ import { createWalletClient, encodeFunctionData, http, keccak256, toHex, BaseErr
 import { privateKeyToAccount } from "viem/accounts";
 import { ownerAccount, grantSession, sessionAccount, sendUserOp } from "../../agent/session.mjs";
 import { price, AGENTS } from "../../agent/price.mjs";
-import { actors, chain, derive, engineAbi, tokenAbi, pub, read, send, fromBrl, ENGINE, TOKEN, getInvoice, events } from "./chain";
+import { actors, chain, derive, engineAbi, tokenAbi, pub, read, send, fromBrl, ENGINE, TOKEN, getInvoice, events, soLeitura } from "./chain";
+import { demo } from "./demo";
 import { noteOf } from "./store";
 
 export const CAPS = { maxAdvanceBrl: 95_000, maxCollateralBrl: 5_000 };
@@ -15,6 +16,8 @@ const relayer = () => createWalletClient({ chain, account: actors().operator, tr
 const call = (to: string, abi: any, functionName: string, args: unknown[]) => ({ to, value: 0n, data: encodeFunctionData({ abi, functionName, args }) });
 
 export async function agentAddresses() {
+  const publico = soLeitura() ? demo().publico : undefined;
+  if (publico) return { A: publico.A, B: publico.B };
   return Object.fromEntries(await Promise.all(NAMES.map(async (n) => [n, (await ownerAccount(pub, owner(n))).address as `0x${string}`]))) as Record<"A" | "B", `0x${string}`>;
 }
 

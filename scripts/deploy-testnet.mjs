@@ -1,6 +1,7 @@
 // Publica o mock mUSDG e o porte Solidity do motor. Antes: scripts/forge.sh build
 // Uso: RPC_URL=... KEY_FILE=/fora/do/repo node scripts/deploy-testnet.mjs
-import { createPublicClient, createWalletClient, http, formatEther } from "viem";
+import { createPublicClient, createWalletClient, http, formatEther, keccak256, toHex } from "viem";
+import { ownerAccount } from "../agent/session.mjs";
 import { privateKeyToAccount } from "viem/accounts";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -40,5 +41,9 @@ for (const s of sacados) {
   const hash = await wallet.writeContract({ address: engine.address, abi: engineAbi, functionName: "setSacado", args: [s.address, 2_000_000_000_000n] });
   await pub.waitForTransactionReceipt({ hash });
 }
-writeFileSync(demoFile(out), JSON.stringify({ sacados, notas: {} }, null, 2) + "\n");
+// Endereços (só públicos) para a interface conseguir ler numa máquina sem a chave.
+const derive = (role) => privateKeyToAccount(keccak256(toHex(`${readFileSync(KEY_FILE, "utf8").trim()}:${role}`)));
+const publico = { fornecedor: derive("fornecedor").address, investidor1: derive("investidor-1").address, investidor2: derive("investidor-2").address };
+for (const n of ["A", "B"]) publico[n] = (await ownerAccount(pub, derive(`agente-${n.toLowerCase()}-dono`))).address;
+writeFileSync(demoFile(out), JSON.stringify({ publico, sacados, notas: {} }, null, 2) + "\n");
 console.log(`gasto: ${formatEther(before - (await pub.getBalance({ address: account.address })))} ETH`);
