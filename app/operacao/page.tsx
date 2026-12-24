@@ -34,6 +34,7 @@ export default async function Ops({ searchParams }: { searchParams: Promise<{ ok
         </div>
       ))}
       {!flags.length && !disputed.length ? <Empty>Nada sinalizado.</Empty> : flags.slice(0, 20).map((f, k) => <div key={k} className="mut">{new Date(f.at).toLocaleString("pt-BR")} — {f.text}</div>)}
+      <div data-guia="garantia">
       <h2>Parâmetros</h2>
       <table><tbody>
         <tr><th>Taxa</th><td>0,35% da face</td></tr>
@@ -48,6 +49,7 @@ export default async function Ops({ searchParams }: { searchParams: Promise<{ ok
           <span className="mut"> bloqueia entradas; saques, reembolsos e liquidação seguem.</span>
         </td></tr>
       </tbody></table>
+      </div>
     </>
   );
 }

@@ -27,7 +27,7 @@ export default async function Supplier({ searchParams }: { searchParams: Promise
       <Live every={15} />
       <h1>Fornecedor</h1>
       <Notice q={await searchParams} />
-      <div className="box">
+      <div className="box" data-guia="duplicata">
         <b>Enviar nota</b> <span className="mut">— use só dados fictícios. Documentos não são guardados nem vão à cadeia; só o HMAC.</span>
         <form action={submitInvoice}>
           <div className="grid">

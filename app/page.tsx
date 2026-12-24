@@ -16,6 +16,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
     <>
       <Live />
       <Featured />
+      <div data-guia="quadro">
       <h2>Quadro de leilões vivos · {all.filter(alive).length} agora</h2>
       {!all.some(alive) ? <p className="mut">Nenhum leilão aberto neste momento; abaixo, os já encerrados. <Link href="/fornecedor">Abrir um →</Link></p> : null}
       <div className="filtros">
@@ -44,6 +45,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
           })}
         </Table>
       )}
+      </div>
     </>
   );
 }

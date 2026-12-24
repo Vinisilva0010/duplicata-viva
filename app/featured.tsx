@@ -54,14 +54,14 @@ export async function Featured() {
         {steps.map(([who, what, tone]) => <li key={who}><strong>{who}</strong><Stamp tone={tone}>{what}</Stamp></li>)}
       </ol>
       <div className="duo">
-        <section className="titulo">
+        <section className="titulo" data-guia="duplicata">
           <div className="cab"><b>Leilão · face {reais(i.face)}</b><span className="mut">pontos = adianta + ½ garantia</span></div>
-          <div className="ab">
+          <div className="ab" data-guia="agentes">
             {offers.map((o, k) => (
               <div key={o.name} className={k === win ? "venceu" : ""}>
                 <div className="cab"><b>Agente {o.name}</b>{k === win ? <Stamp tone="ok">vence</Stamp> : <Stamp tone="pend">perde</Stamp>}</div>
                 <span className={`big ${k === win ? "ok" : "mut"}`}>{reais(scores[k]).replace("R$", "").trim()}</span>
-                <dl>
+                <dl {...(k === win ? { "data-guia": "garantia" } : {})}>
                   <dt>adianta</dt><dd>{reais(o.advance)}</dd>
                   <dt>garantia</dt><dd>{reais(o.collateral)}</dd>
                   <dt>+ ½</dt><dd>{reais(countedCollateral(i.face, o.collateral) / 2n)}</dd>
@@ -70,7 +70,7 @@ export async function Featured() {
             ))}
           </div>
         </section>
-        <section className="titulo">
+        <section className="titulo" data-guia="cascata">
           <div className="cab">
             <b>Cascata do calote</b>
             {settledShort ? <Stamp tone="bad">executada</Stamp> : <Stamp tone="pend">simulação: pagando 96%</Stamp>}

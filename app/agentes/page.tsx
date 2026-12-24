@@ -16,7 +16,7 @@ export default async function Console() {
   return (
     <>
       <h1>Console dos agentes</h1>
-      <div className="grid">
+      <div className="grid" data-guia="agentes">
         {NAMES.map((n, k) => {
           const [limit, locked, settled, cuts, total] = infos[k];
           return (

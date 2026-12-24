@@ -22,7 +22,7 @@ export default async function Investor({ searchParams }: { searchParams: Promise
       <Live every={15} />
       <h1>Investidor {who} <Link href={`/investidor?quem=${who === "1" ? 2 : 1}`}>(trocar)</Link></h1>
       <Notice q={q} />
-      <div className="box warn">
+      <div className="box warn" data-guia="investidor">
         Risco: a garantia do agente cobre só a primeira perda (cerca de 3% a 5% da face). Acima disso o prejuízo é seu, até 100% do aporte. Não há promessa de rendimento.
         Câmbio: o recebível é em reais; sem hedge a variação é sua. Custo estimado de hedge (simulado, não descontado nas contas abaixo): ~{HEDGE_PCT_60D.toLocaleString("pt-BR")}% em 60 dias.
       </div>
