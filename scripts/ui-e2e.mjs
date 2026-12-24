@@ -2,6 +2,7 @@
 // (server actions sem JavaScript). Cada passo é transação real na rede do app.
 // Uso: com o app no ar, APP=http://127.0.0.1:3000 node scripts/ui-e2e.mjs
 import assert from "node:assert/strict";
+import { sacadoAccount } from "./sacados.mjs";
 
 const APP = process.env.APP ?? "http://127.0.0.1:3000";
 const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -61,7 +62,12 @@ assert(text(await get(`/leilao/${id}`)).includes("O sacado ainda não confirmou"
 
 console.log("2. sacado confirma por link de uso único");
 const link = await must("/operacao", { id, purpose: "confirm" });
-await must(link, { act: "confirm" });
+// O "sacado" assina com a chave dele (arquivo que o servidor não lê).
+const html = await get(link);
+const msg = JSON.parse(unescape(/<textarea[^>]*data-tipo="confirm"[^>]*>([\s\S]*?)<\/textarea>/.exec(html)[1]));
+const forged = await submit(link, { act: "confirm" }, { assinatura: await sacadoAccount("autopecas").signTypedData(msg) });
+assert(!forged.ok && forged.out.startsWith("Assinatura recusada"), "assinatura de outro sacado");
+await must(link, { act: "confirm" }, { assinatura: await sacadoAccount("ancora").signTypedData(msg) });
 assert(text(await get(link)).includes("já foi usado"));
 assert(text(await get(link.slice(0, -2) + "xx")).includes("inválido"));
 

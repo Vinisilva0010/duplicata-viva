@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { actors, allInvoices, brl, read, short } from "../lib/chain";
-import { agentAddresses, CAPS, NAMES, shortfallBps } from "../lib/agents";
+import { allInvoices, brl, read, short } from "../lib/chain";
+import { demo } from "../lib/demo";
+import { agentAddresses, CAPS, NAMES } from "../lib/agents";
 import { AGENTS, RATING_BPS } from "../../agent/price.mjs";
 import { noteOf } from "../lib/store";
 import { Board } from "./board";
@@ -10,8 +11,16 @@ const pct = (bps: bigint) => (Number(bps) / 100).toLocaleString("pt-BR");
 
 export default async function Console() {
   const addr = await agentAddresses();
-  const sacado = actors().sacado.address;
-  const [all, infos, history] = await Promise.all([allInvoices(), Promise.all(NAMES.map((n) => read<bigint[]>("agentInfo", [addr[n], sacado]))), shortfallBps()]);
+  const sacados = demo().sacados.map((s) => s.address);
+  // Teto e garantia travada são por sacado (somados); histórico de cortes é do agente.
+  const [all, infos] = await Promise.all([
+    allInvoices(),
+    Promise.all(NAMES.map(async (n) => {
+      const per = await Promise.all(sacados.map((s) => read<bigint[]>("agentInfo", [addr[n], s])));
+      const sum = (k: number) => per.reduce((t, x) => t + x[k], 0n);
+      return [sum(0), sum(1), per[0]?.[2] ?? 0n, per[0]?.[3] ?? 0n, per[0]?.[4] ?? 0n];
+    })),
+  ]);
   const held = all.filter((i) => Object.values(addr).includes(i.agent) && i.status >= 3 && i.status <= 5);
   return (
     <>
@@ -23,13 +32,13 @@ export default async function Console() {
             <div key={n} className="titulo">
               <b>Agente {n}</b> <Link href={`/prova/agente/${addr[n]}`}>{short(addr[n])}</Link>
               <table><tbody>
-                <tr><th>Session key</th><td>só <code>bid</code>, só este sacado, expira em até 48 h</td></tr>
+                <tr><th>Session key</th><td>só <code>bid</code>, um sacado por chave, expira em até 48 h</td></tr>
                 <tr><th>Teto por lance</th><td>adianta R$ {CAPS.maxAdvanceBrl.toLocaleString("pt-BR")} · garantia R$ {CAPS.maxCollateralBrl.toLocaleString("pt-BR")}</td></tr>
-                <tr><th>Teto acumulado no sacado</th><td>{limit ? brl(limit) : "conta ainda não preparada"}</td></tr>
+                <tr><th>Teto somado nos sacados</th><td>{limit ? brl(limit) : "conta ainda não preparada"}</td></tr>
                 <tr><th>Garantia travada</th><td>{brl(locked)}</td></tr>
                 <tr><th>Liquidadas / com corte</th><td>{String(settled)} / {String(cuts)}</td></tr>
                 <tr><th>Total cortado</th><td>{brl(total)}</td></tr>
-                <tr><th>Preço (a.m.)</th><td>base {pct(AGENTS[n].baseBps)}% + risco A/B/C {Object.values(RATING_BPS).map((v: any) => pct(v)).join(" / ")}% + histórico {pct(history / 100n)}%</td></tr>
+                <tr><th>Preço (a.m.)</th><td>base {pct(AGENTS[n].baseBps)}% + risco A/B/C {Object.values(RATING_BPS).map((v: any) => pct(v)).join(" / ")}% + até 1% pelos calotes daquele sacado</td></tr>
               </tbody></table>
             </div>
           );

@@ -1,11 +1,13 @@
-import { actors, allInvoices, brl, read, toBrl } from "../lib/chain";
+import { allInvoices, brl, read, toBrl } from "../lib/chain";
+import { demo } from "../lib/demo";
 import { load, noteOf } from "../lib/store";
 import { amendInvoice, newLink, setPause } from "../lib/actions";
 import { Empty, InvLink, Money, Notice, Table } from "../ui";
 
 export default async function Ops({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; link?: string }> }) {
   const q = await searchParams;
-  const [all, config, sacado] = await Promise.all([allInvoices(), read<any[]>("config"), read<bigint[]>("sacadoInfo", [actors().sacado.address])]);
+  const sacados = demo().sacados;
+  const [all, config, expo] = await Promise.all([allInvoices(), read<any[]>("config"), Promise.all(sacados.map((s) => read<bigint[]>("sacadoInfo", [s.address])))]);
   const queue = all.filter((i) => i.status === 1 || (i.status === 5 && i.paid < i.face));
   const disputed = all.filter((i) => i.status === 2);
   const { flags } = load();
@@ -42,7 +44,7 @@ export default async function Ops({ searchParams }: { searchParams: Promise<{ ok
         <tr><th>Garantia mínima / pontua até</th><td>3% / 10% da face, peso 0,5</td></tr>
         <tr><th>Carência</th><td>{String(config[3])} s</td></tr>
         <tr><th>Fração mínima</th><td>{Number(config[4]) / 1e6} mUSDG</td></tr>
-        <tr><th>Exposição do sacado âncora</th><td>{brl(sacado[1])} de {brl(sacado[0])}</td></tr>
+        {sacados.map((s, k) => <tr key={s.address}><th>Exposição · {s.nome}</th><td>{brl(expo[k][1])} de {brl(expo[k][0])}</td></tr>)}
         <tr><th>Pausa de emergência</th><td>
           <span className={config[5] ? "bad" : "ok"}>{config[5] ? "LIGADA" : "desligada"}</span>{" "}
           <form action={setPause} className="inline"><input type="hidden" name="paused" value={config[5] ? "0" : "1"} /><button className="alt">{config[5] ? "Desligar" : "Ligar"}</button></form>

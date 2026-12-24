@@ -10,6 +10,8 @@ interface Vm {
     function warp(uint256) external;
     function expectRevert(bytes calldata) external;
     function expectRevert(bytes4) external;
+    function addr(uint256) external returns (address);
+    function sign(uint256, bytes32) external returns (uint8, bytes32, bytes32);
 }
 
 contract EngineTest {
@@ -320,5 +322,75 @@ contract EngineTest {
         vm.expectRevert(Engine.SacadoLimit.selector);
         vm.prank(SUPPLIER);
         c.accept(id);
+    }
+}
+
+/// Ataques à resposta assinada, com ecrecover de verdade.
+contract SacadoSigTest is EngineTest {
+    uint256 constant PK = 0xA11CE;
+    address signer;
+    uint256 id;
+
+    function prepare() internal {
+        signer = vm.addr(PK);
+        c.setSacado(signer, 1_000_000 * U);
+        id = c.register("assinada", SUPPLIER, signer, 100_000 * U, DUE, 90_000 * U, SECS, SECS);
+    }
+
+    function sig(uint256 pk, uint256 which, bool yes, uint256 deadline) internal returns (uint8 v, bytes32 r, bytes32 s) {
+        (v, r, s) = vm.sign(pk, c.sacadoDigest(which, yes, deadline));
+    }
+
+    function test_sacado_assina_e_o_leilao_abre_uma_vez() public {
+        prepare();
+        (uint8 v, bytes32 r, bytes32 s) = sig(PK, id, true, T0 + 900);
+        c.respondBySig(id, true, T0 + 900, v, r, s); // quem envia não é o sacado
+        eq(status(id), 3);
+        vm.expectRevert(abi.encodeWithSelector(Engine.WrongState.selector, uint8(3)));
+        c.respondBySig(id, true, T0 + 900, v, r, s); // replay
+    }
+
+    function test_assinatura_forjada_ou_de_outro_sacado() public {
+        prepare();
+        (uint8 v, bytes32 r, bytes32 s) = sig(0xBAD, id, true, T0 + 900);
+        vm.expectRevert(Engine.BadSignature.selector);
+        c.respondBySig(id, true, T0 + 900, v, r, s);
+        vm.expectRevert(Engine.BadSignature.selector);
+        c.respondBySig(id, true, T0 + 900, 27, bytes32(uint256(1)), bytes32(uint256(2)));
+    }
+
+    function test_assinatura_expirada_ou_com_prazo_trocado() public {
+        prepare();
+        (uint8 v, bytes32 r, bytes32 s) = sig(PK, id, true, T0 + 900);
+        vm.expectRevert(Engine.BadSignature.selector);
+        c.respondBySig(id, true, T0 + 9_000, v, r, s); // esticar a validade
+        vm.warp(T0 + 901);
+        vm.expectRevert(Engine.TooLate.selector);
+        c.respondBySig(id, true, T0 + 900, v, r, s);
+    }
+
+    function test_resposta_invertida_nao_vale() public {
+        prepare();
+        (uint8 v, bytes32 r, bytes32 s) = sig(PK, id, false, T0 + 900);
+        vm.expectRevert(Engine.BadSignature.selector);
+        c.respondBySig(id, true, T0 + 900, v, r, s);
+    }
+
+    function test_valor_trocado_depois_da_assinatura() public {
+        prepare();
+        (uint8 v, bytes32 r, bytes32 s) = sig(PK, id, true, T0 + 900);
+        (uint8 v2, bytes32 r2, bytes32 s2) = sig(PK, id, false, T0 + 900);
+        c.respondBySig(id, false, T0 + 900, v2, r2, s2);
+        c.amend(id, 99_000 * U, DUE, 90_000 * U);
+        vm.expectRevert(Engine.BadSignature.selector);
+        c.respondBySig(id, true, T0 + 900, v, r, s);
+    }
+
+    function test_assinatura_de_outra_duplicata_nao_serve() public {
+        prepare();
+        uint256 other = c.register("outra", SUPPLIER, signer, 50_000 * U, DUE, 45_000 * U, SECS, SECS);
+        (uint8 v, bytes32 r, bytes32 s) = sig(PK, id, true, T0 + 900);
+        vm.expectRevert(Engine.BadSignature.selector);
+        c.respondBySig(other, true, T0 + 900, v, r, s);
     }
 }

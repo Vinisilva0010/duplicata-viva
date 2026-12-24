@@ -7,7 +7,7 @@ use alloc::{vec, vec::Vec};
 use alloy_primitives::{Address, B256, U256};
 use alloy_sol_types::{sol, SolCall};
 use duplicata_core as core_;
-use stylus_sdk::{call::call, prelude::*, stylus_core::calls::Call};
+use stylus_sdk::{call::{call, static_call}, crypto::keccak, prelude::*, stylus_core::calls::Call};
 
 // Estados de uma duplicata.
 pub const REGISTERED: u8 = 1;
@@ -55,6 +55,7 @@ sol! {
     error NotFunded(uint256 missing);
     error TokenFailed();
     error Nothing();
+    error BadSignature();
 }
 
 #[derive(SolidityError)]
@@ -75,6 +76,7 @@ pub enum Error {
     NotFunded(NotFunded),
     TokenFailed(TokenFailed),
     Nothing(Nothing),
+    BadSignature(BadSignature),
 }
 
 sol_storage! {
@@ -118,6 +120,8 @@ sol_storage! {
         mapping(address => uint256) agent_settled;
         mapping(address => uint256) agent_cuts;
         mapping(address => uint256) agent_cut_total;
+        // Sobe a cada resposta ou correção: assinatura antiga não vale de novo.
+        mapping(uint256 => uint256) sacado_nonce;
     }
 }
 
@@ -215,6 +219,7 @@ impl Engine {
         inv.face.set(face);
         inv.due.set(due);
         inv.min_advance.set(min_advance);
+        self.bump_nonce(id);
         self.set_status(id, REGISTERED);
         self.vm().log(Amended { id, face, due });
         Ok(())
@@ -225,16 +230,75 @@ impl Engine {
     pub fn contest(&mut self, id: U256) -> Result<(), Error> {
         self.expect(id, REGISTERED)?;
         self.only(self.invoices.get(id).sacado.get())?;
-        self.set_status(id, DISPUTED);
-        self.vm().log(Contested { id });
+        self.apply_contest(id);
         Ok(())
     }
 
-    /// Sem esta transação, do próprio endereço do sacado, o leilão nunca abre.
+    /// Sem a resposta do próprio sacado, o leilão nunca abre.
     pub fn confirm(&mut self, id: U256) -> Result<(), Error> {
         self.expect(id, REGISTERED)?;
         self.only(self.invoices.get(id).sacado.get())?;
+        self.bump_nonce(id);
         self.open_auction(id)
+    }
+
+    /// Resposta assinada (EIP-712) pela carteira do sacado; qualquer um pode enviar.
+    pub fn respond_by_sig(&mut self, id: U256, confirmed: bool, deadline: U256, v: u8, r: B256, s: B256) -> Result<(), Error> {
+        self.not_paused()?;
+        self.expect(id, REGISTERED)?;
+        if self.now() > deadline {
+            return Err(Error::TooLate(TooLate {}));
+        }
+        let digest = self.sacado_digest(id, confirmed, deadline);
+        let data = [digest.as_slice(), &U256::from(v).to_be_bytes::<32>(), r.as_slice(), s.as_slice()].concat();
+        // Precompile ecrecover: resposta vazia quando a assinatura não recupera ninguém.
+        let out = static_call(self.vm(), Call::new(), Address::with_last_byte(1), &data).unwrap_or_default();
+        let sacado = self.invoices.get(id).sacado.get();
+        if out.len() != 32 || Address::from_slice(&out[12..]) != sacado {
+            return Err(Error::BadSignature(BadSignature {}));
+        }
+        if confirmed {
+            self.bump_nonce(id);
+            self.open_auction(id)
+        } else {
+            self.apply_contest(id);
+            Ok(())
+        }
+    }
+
+    pub fn sacado_nonce(&self, id: U256) -> U256 {
+        self.sacado_nonce.get(id)
+    }
+
+    pub fn sacado_digest(&self, id: U256, confirmed: bool, deadline: U256) -> B256 {
+        let i = self.invoices.get(id);
+        let word = |v: U256| B256::from(v);
+        let domain = keccak(
+            [
+                keccak(b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak(b"Duplicata Viva"),
+                keccak(b"1"),
+                word(U256::from(self.vm().chain_id())),
+                self.vm().contract_address().into_word(),
+            ]
+            .concat(),
+        );
+        let body = keccak(
+            [
+                keccak(b"Resposta(uint256 id,bytes32 commitment,address fornecedor,uint256 face,uint256 vencimento,uint256 minimo,bool confirma,uint256 nonce,uint256 validade)"),
+                word(id),
+                i.commitment.get(),
+                i.supplier.get().into_word(),
+                word(i.face.get()),
+                word(i.due.get()),
+                word(i.min_advance.get()),
+                word(U256::from(confirmed as u8)),
+                word(self.sacado_nonce.get(id)),
+                word(deadline),
+            ]
+            .concat(),
+        );
+        keccak([&[0x19u8, 0x01][..], domain.as_slice(), body.as_slice()].concat())
     }
 
     // ---- agente ----
@@ -606,6 +670,17 @@ impl Engine {
         } else {
             Err(Error::BadParams(BadParams {}))
         }
+    }
+
+    fn bump_nonce(&mut self, id: U256) {
+        let n = self.sacado_nonce.get(id);
+        self.sacado_nonce.setter(id).set(n + U256::from(1));
+    }
+
+    fn apply_contest(&mut self, id: U256) {
+        self.bump_nonce(id);
+        self.set_status(id, DISPUTED);
+        self.vm().log(Contested { id });
     }
 
     fn open_auction(&mut self, id: U256) -> Result<(), Error> {

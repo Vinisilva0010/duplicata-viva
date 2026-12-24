@@ -31,7 +31,6 @@ export const derive = (role: string) => privateKeyToAccount(keccak256(toHex(`${r
 export const actors = () => ({
   operator: rootAccount(),
   supplier: derive("fornecedor"),
-  sacado: derive("sacado"),
   investor1: derive("investidor-1"),
   investor2: derive("investidor-2"),
 });

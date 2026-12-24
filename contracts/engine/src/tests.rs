@@ -318,3 +318,63 @@ fn limite_de_exposicao_do_sacado() {
     w.at(T0 + AUCTION_SECS);
     assert!(matches!(w.as_(SUPPLIER).accept(id), Err(Error::SacadoLimit(_))));
 }
+
+// ---- resposta assinada do sacado ----
+// O precompile ecrecover é simulado aqui; a criptografia real é testada no
+// porte Solidity e no ciclo em rede.
+
+const OTHER: Address = Address::repeat_byte(0x66);
+
+impl World {
+    /// "Assina": registra no precompile simulado que (digest, v, r, s) é de `signer`.
+    fn sign(&mut self, id: U256, confirmed: bool, deadline: u64, signer: Address) {
+        let digest = self.c.sacado_digest(id, confirmed, U256::from(deadline));
+        let data = [digest.as_slice(), &U256::from(27u8).to_be_bytes::<32>(), &[1u8; 32], &[2u8; 32]].concat();
+        self.vm.mock_static_call(Address::with_last_byte(1), data, Ok(signer.into_word().to_vec()));
+    }
+
+    fn respond(&mut self, id: U256, confirmed: bool, deadline: u64) -> Result<(), Error> {
+        self.as_(OTHER).respond_by_sig(id, confirmed, U256::from(deadline), 27, B256::repeat_byte(1), B256::repeat_byte(2))
+    }
+}
+
+#[test]
+fn assinatura_do_sacado_abre_o_leilao_uma_vez_so() {
+    let mut w = World::new();
+    let id = w.register(1).ok().unwrap();
+    w.sign(id, true, T0 + 900, SACADO);
+    assert!(w.respond(id, true, T0 + 900).is_ok());
+    assert!(matches!(w.respond(id, true, T0 + 900), Err(Error::WrongState(_)))); // replay
+}
+
+#[test]
+fn assinatura_forjada_ou_de_outro_sacado_nao_abre() {
+    let mut w = World::new();
+    let id = w.register(1).ok().unwrap();
+    assert!(matches!(w.respond(id, true, T0 + 900), Err(Error::BadSignature(_)))); // forjada
+    w.sign(id, true, T0 + 900, OTHER);
+    assert!(matches!(w.respond(id, true, T0 + 900), Err(Error::BadSignature(_))));
+}
+
+#[test]
+fn assinatura_expirada_nao_abre() {
+    let mut w = World::new();
+    let id = w.register(1).ok().unwrap();
+    w.sign(id, true, T0 + 900, SACADO);
+    w.at(T0 + 901);
+    assert!(matches!(w.respond(id, true, T0 + 900), Err(Error::TooLate(_))));
+}
+
+#[test]
+fn valor_alterado_depois_da_assinatura_nao_abre() {
+    let mut w = World::new();
+    let id = w.register(1).ok().unwrap();
+    let assinado = w.c.sacado_digest(id, true, U256::from(T0 + 900)); // sobre R$ 100.000
+    w.sign(id, false, T0 + 900, SACADO);
+    assert!(w.respond(id, false, T0 + 900).is_ok()); // contestou
+    w.as_(OPERATOR).amend(id, usd(99_000), U256::from(DUE), usd(90_000)).ok().unwrap();
+    assert_ne!(w.c.sacado_digest(id, true, U256::from(T0 + 900)), assinado);
+    // Sobre o digest novo, a assinatura antiga recupera um endereço qualquer.
+    w.sign(id, true, T0 + 900, OTHER);
+    assert!(matches!(w.respond(id, true, T0 + 900), Err(Error::BadSignature(_))));
+}

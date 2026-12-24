@@ -5,8 +5,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { CHAIN_ID, ENGINE } from "./chain";
+import { demo } from "./demo";
 
-export type Note = { numero: string; sacadoNome: string; rating: "A" | "B" | "C"; termDays: number };
+export type Note = { numero: string; sacadoNome: string; rating: "A" | "B" | "C"; termDays: number; setor?: string; fornecedor?: string };
 type Store = {
   notes: Record<string, Note>;
   usedLinks: string[];
@@ -27,7 +28,7 @@ export function update(fn: (s: Store) => void) {
   writeFileSync(file(), JSON.stringify(s, null, 2));
 }
 export const flag = (text: string) => update((s) => void s.flags.unshift({ at: new Date().toISOString(), text }));
-export const noteOf = (id: bigint): Note => load().notes[String(id)] ?? { numero: `#${id}`, sacadoNome: "Sacado âncora (fictício)", rating: "A", termDays: 60 };
+export const noteOf = (id: bigint): Note => load().notes[String(id)] ?? demo().notas[String(id)] ?? { numero: `#${id}`, sacadoNome: "Sacado âncora (fictício)", rating: "A", termDays: 60 };
 
 function secret(name: string): Buffer {
   const d = join(homedir(), ".duplicata-viva");

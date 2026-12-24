@@ -61,6 +61,7 @@ contract Engine {
     error TokenFailed();
     error Nothing();
     error Reentrancy();
+    error BadSignature();
 
     struct Invoice {
         uint8 status;
@@ -90,6 +91,13 @@ contract Engine {
     bool paused;
     uint256 count;
     uint256 private entered;
+    // Sobe a cada resposta ou correção: assinatura antiga não vale de novo.
+    mapping(uint256 => uint256) public sacadoNonce;
+
+    bytes32 constant DOMAIN_TYPEHASH = keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
+    bytes32 constant RESPONSE_TYPEHASH = keccak256(
+        "Resposta(uint256 id,bytes32 commitment,address fornecedor,uint256 face,uint256 vencimento,uint256 minimo,bool confirma,uint256 nonce,uint256 validade)"
+    );
 
     mapping(uint256 => Invoice) invoices;
     mapping(bytes32 => uint256) byCommitment;
@@ -170,6 +178,7 @@ contract Engine {
         i.due = due;
         i.minAdvance = minAdvance;
         i.status = REGISTERED;
+        sacadoNonce[id] += 1;
         emit Amended(id, face, due);
     }
 
@@ -178,14 +187,42 @@ contract Engine {
     function contest(uint256 id) external {
         Invoice storage i = _expect(id, REGISTERED);
         _only(i.sacado);
-        i.status = DISPUTED;
-        emit Contested(id);
+        _contest(id, i);
     }
 
     function confirm(uint256 id) external {
         Invoice storage i = _expect(id, REGISTERED);
         _only(i.sacado);
+        sacadoNonce[id] += 1;
         _openAuction(id, i);
+    }
+
+    /// Resposta assinada (EIP-712) pela carteira do sacado; qualquer um pode enviar.
+    function respondBySig(uint256 id, bool confirmed, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external {
+        _notPaused();
+        Invoice storage i = _expect(id, REGISTERED);
+        if (block.timestamp > deadline) revert TooLate();
+        address signer = ecrecover(sacadoDigest(id, confirmed, deadline), v, r, s);
+        if (signer == address(0) || signer != i.sacado) revert BadSignature();
+        if (confirmed) {
+            sacadoNonce[id] += 1;
+            _openAuction(id, i);
+        } else {
+            _contest(id, i);
+        }
+    }
+
+    function sacadoDigest(uint256 id, bool confirmed, uint256 deadline) public view returns (bytes32) {
+        Invoice storage i = invoices[id];
+        bytes32 domain = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256("Duplicata Viva"), keccak256("1"), block.chainid, address(this)));
+        // Em duas partes só para caber na pilha; o resultado é o mesmo abi.encode.
+        bytes32 body = keccak256(
+            bytes.concat(
+                abi.encode(RESPONSE_TYPEHASH, id, i.commitment, i.supplier, i.face),
+                abi.encode(i.due, i.minAdvance, confirmed, sacadoNonce[id], deadline)
+            )
+        );
+        return keccak256(abi.encodePacked("\x19\x01", domain, body));
     }
 
     // ---- agente ----
@@ -397,6 +434,12 @@ contract Engine {
             && minAdvance > face * FEE_BPS / BPS && minAdvance < face && due > block.timestamp + auctionSecs + windowSecs
             && due < block.timestamp + 366 days;
         if (!ok) revert BadParams();
+    }
+
+    function _contest(uint256 id, Invoice storage i) private {
+        sacadoNonce[id] += 1;
+        i.status = DISPUTED;
+        emit Contested(id);
     }
 
     function _openAuction(uint256 id, Invoice storage i) private {

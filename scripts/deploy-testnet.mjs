@@ -4,6 +4,7 @@ import { createPublicClient, createWalletClient, http, formatEther } from "viem"
 import { privateKeyToAccount } from "viem/accounts";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { SACADOS, sacadoAccount, demoFile } from "./sacados.mjs";
 
 const { RPC_URL, KEY_FILE, GRACE_SECS = "5" } = process.env;
 const probe = createPublicClient({ transport: http(RPC_URL) });
@@ -32,4 +33,12 @@ writeFileSync(
   out,
   JSON.stringify({ chainId: id, operator: account.address, mockUSDG: token, engine, note: "mUSDG é MOCK; motor é o porte Solidity" }, null, 2) + "\n",
 );
+// Sacados fictícios já cadastrados; só o endereço público é gravado.
+const sacados = SACADOS.map((s) => ({ ...s, address: sacadoAccount(s.slug).address }));
+const { engineAbi } = await import("./abi.mjs");
+for (const s of sacados) {
+  const hash = await wallet.writeContract({ address: engine.address, abi: engineAbi, functionName: "setSacado", args: [s.address, 2_000_000_000_000n] });
+  await pub.waitForTransactionReceipt({ hash });
+}
+writeFileSync(demoFile(out), JSON.stringify({ sacados, notas: {} }, null, 2) + "\n");
 console.log(`gasto: ${formatEther(before - (await pub.getBalance({ address: account.address })))} ETH`);

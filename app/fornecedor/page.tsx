@@ -4,6 +4,9 @@ import { submitInvoice, supplierAction } from "../lib/actions";
 import { Live } from "../clock";
 import { Empty, InvLink, Money, Notice, Status, Table, Tx } from "../ui";
 
+import { demo } from "../lib/demo";
+import { UsarDesteNavegador } from "../carteira";
+
 export default async function Supplier({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const me = actors().supplier.address;
   const [all, log] = await Promise.all([allInvoices(), events()]);
@@ -35,6 +38,9 @@ export default async function Supplier({ searchParams }: { searchParams: Promise
               <label>Seu documento (14 dígitos, fictício)<input name="emitente" defaultValue="11111111000111" required inputMode="numeric" /></label>
               <label>Documento do sacado (fictício)<input name="sacadoDoc" defaultValue="22222222000122" required inputMode="numeric" /></label>
               <label>Número da duplicata<input name="numero" defaultValue="NF-1001/1" required maxLength={30} /></label>
+              <label>Sacado (fictício)<select name="sacado">{demo().sacados.map((s) => <option key={s.address} value={s.address}>{s.nome} · {s.setor}</option>)}</select></label>
+              <label>Ou carteira própria do sacado<input name="carteira" placeholder="0x…" maxLength={42} /></label>
+              <UsarDesteNavegador campo="carteira" />
             </div>
             <div>
               <label>Valor de face (R$)<input name="face" type="number" defaultValue={100000} min={1000} required /></label>

@@ -1,11 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { BaseError } from "viem";
+import { BaseError, isAddress, parseSignature } from "viem";
 import { actors, derive, send, read, getInvoice, fromBrl, brl, ENGINE, TOKEN, tokenAbi, pub } from "./chain";
 import { commitment, flag, load, noteOf, update } from "./store";
 import { burn, makeLink, readLink, restore } from "./link";
 import { agentBid } from "./agents";
+import { demo } from "./demo";
 
 const ERRORS: Record<string, string> = {
   Duplicate: "Duplicata recusada: esta nota já foi registrada (trava de duplicidade).",
@@ -14,6 +15,7 @@ const ERRORS: Record<string, string> = {
   TooEarly: "Ainda é cedo para esta ação.", TooLate: "O prazo desta ação já passou.",
   BadAmount: "Valor inválido (acima do que falta ou abaixo da fração mínima).",
   BadParams: "Termos inválidos.", Paused: "Plataforma em pausa de emergência.", Nothing: "Não há nada a fazer aqui.",
+  BadSignature: "Assinatura recusada: não é a chave deste sacado, ou a duplicata mudou depois de assinada.",
   SacadoLimit: "O limite de exposição deste sacado seria ultrapassado.", NotAllowed: "Sem permissão.",
 };
 
@@ -72,20 +74,23 @@ export async function submitInvoice(f: FormData) {
     const face = money(f, "face"), minimo = money(f, "minimo");
     const termDays = Math.min(180, Math.max(1, Math.round(Number(str(f, "prazo", 4)) || 60)));
     const auction = Math.min(3600, Math.max(30, Math.round(Number(str(f, "leilao", 5)) || 90)));
-    const { operator, sacado, supplier } = actors();
-    await ensureFunds(sacado, 0n);
+    const { operator, supplier } = actors();
+    const outra = str(f, "carteira", 42);
+    const address = outra || str(f, "sacado", 42) || (demo().sacados[0]?.address ?? "");
+    if (!isAddress(address) || address.toLowerCase() === supplier.address.toLowerCase()) throw new Error("Carteira do sacado inválida.");
+    const cadastro = demo().sacados.find((x) => x.address.toLowerCase() === address.toLowerCase());
     await ensureFunds(supplier, 0n);
-    const [limit] = await read<bigint[]>("sacadoInfo", [sacado.address]);
-    if (limit === 0n) await send(operator, "setSacado", [sacado.address, fromBrl(10_000_000)]);
+    const [limit] = await read<bigint[]>("sacadoInfo", [address]);
+    if (limit === 0n) await send(operator, "setSacado", [address, fromBrl(10_000_000)]);
     const due = BigInt(Math.floor(Date.now() / 1000) + auction + 240 + 60); // vencimento comprimido em minutos
     try {
-      await send(operator, "register", [commitment(emitente, sacadoDoc, numero), supplier.address, sacado.address, fromBrl(face), due, fromBrl(minimo), BigInt(auction), 240n]);
+      await send(operator, "register", [commitment(emitente, sacadoDoc, numero), supplier.address, address, fromBrl(face), due, fromBrl(minimo), BigInt(auction), 240n]);
     } catch (e) {
       if (explain(e).startsWith("Duplicata recusada")) flag(`Tentativa de reenvio da duplicata ${numero.slice(0, 30)} recusada.`);
       throw e;
     }
     const id = (await read<any[]>("config"))[6] as bigint;
-    update((s) => void (s.notes[String(id)] = { numero, sacadoNome: "Sacado âncora (fictício)", rating: "A", termDays }));
+    update((s) => void (s.notes[String(id)] = { numero, sacadoNome: cadastro?.nome ?? "Sacado com carteira própria", setor: cadastro?.setor, rating: cadastro?.rating ?? "B", termDays }));
     return `Duplicata registrada (#${id}). Falta a confirmação do sacado.`;
   });
 }
@@ -106,23 +111,28 @@ export async function sacadoAction(f: FormData) {
     const link = readLink(token);
     const id = BigInt(link.id);
     const act = str(f, "act", 12);
-    const { sacado } = actors();
+    const { operator } = actors();
     let msg: string;
     burn(link.n);
     try {
-    if (link.purpose === "confirm" && act === "confirm") {
-      await send(sacado, "confirm", [id]);
-      msg = "Dívida confirmada. O leilão está aberto.";
-    } else if (link.purpose === "confirm" && (act === "contest" || act === "correct")) {
-      await send(sacado, "contest", [id]);
-      const why = act === "correct" ? `Correção pedida: ${str(f, "motivo", 200) || "sem detalhe"}` : "Dívida contestada";
-      update((s) => void (s.corrections[link.id] = why));
-      flag(`Duplicata #${id}: ${why}`);
-      msg = "Registrado. O leilão não abre.";
+    if (link.purpose === "confirm" && ["confirm", "contest", "correct"].includes(act)) {
+      // A assinatura vem da carteira do sacado; aqui só é retransmitida.
+      const raw = str(f, "assinatura", 140);
+      if (!/^0x[0-9a-fA-F]{130}$/.test(raw)) throw new Error("Falta a assinatura do sacado.");
+      const sig = parseSignature(raw as `0x${string}`);
+      const confirmed = act === "confirm";
+      await send(operator, "respondBySig", [id, confirmed, BigInt(Math.floor(link.exp / 1000)), 27 + sig.yParity, sig.r, sig.s]);
+      if (confirmed) msg = "Dívida confirmada com a assinatura do sacado. O leilão está aberto.";
+      else {
+        const why = act === "correct" ? `Correção pedida: ${str(f, "motivo", 200) || "sem detalhe"}` : "Dívida contestada";
+        update((s) => void (s.corrections[link.id] = why));
+        flag(`Duplicata #${id}: ${why}`);
+        msg = "Registrado. O leilão não abre.";
+      }
     } else if (link.purpose === "pay" && act === "pay") {
       const amount = fromBrl(money(f, "valor"));
-      await ensureFunds(sacado, amount);
-      await send(sacado, "pay", [id, amount]);
+      await ensureFunds(operator, amount); // liquidação em token mock simulando o banco
+      await send(operator, "pay", [id, amount]);
       msg = `Pagamento de ${brl(amount)} registrado (real e câmbio simulados).`;
     } else throw new Error("Este link não permite essa ação.");
     } catch (e) {

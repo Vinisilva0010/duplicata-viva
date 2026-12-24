@@ -140,3 +140,8 @@ header nav{margin-left:0}
  .guia-balao p{font-size:15px}
  body:has(.guia-balao) main{padding-bottom:300px}
 }
+
+.assinar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.assinar span{width:100%}
+textarea{width:100%;font-size:11px}
+details{margin:12px 0}summary{cursor:pointer;font-weight:700}
