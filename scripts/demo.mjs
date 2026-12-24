@@ -2,7 +2,7 @@
 // Câmbio SIMULADO: 1 mUSDG = R$ 5,00. Token mUSDG é MOCK. Prazo comprimido.
 // Vale para o motor Stylus (devnode) e para o porte Solidity (testnet).
 // Uso: RPC_URL=... KEY_FILE=... ENGINE=0x... TOKEN=0x... node scripts/demo.mjs
-import { createPublicClient, createWalletClient, http, keccak256, toHex, parseEther, parseUnits, formatUnits, BaseError } from "viem";
+import { createPublicClient, createWalletClient, http, keccak256, toHex, parseEther, parseUnits, formatUnits, BaseError, parseSignature } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { readFileSync } from "node:fs";
 import { createHmac, randomBytes } from "node:crypto";
@@ -86,7 +86,12 @@ for (const [agent, reais] of [[agentA, 5000], [agentB, 3000]]) {
 await mustRevert("lance sem confirmação do sacado", agentA, "bid", [id, sacado.address, brl(93800), brl(5000)], "WrongState");
 
 console.log("2. sacado confirma; agentes disputam");
-await engine(sacado, "confirm", [id]);
+// O sacado assina; outra carteira envia (ecrecover de verdade dentro do motor).
+const validade = BigInt(Math.floor(Date.now() / 1000) + 600);
+const assinatura = parseSignature(await sacado.sign({ hash: await read("sacadoDigest", [id, true, validade]) }));
+const resposta = [id, true, validade, 27 + assinatura.yParity, assinatura.r, assinatura.s];
+await mustRevert("assinatura de quem não é o sacado", operator, "respondBySig", [...resposta.slice(0, 2), validade + 1n, ...resposta.slice(3)], "BadSignature");
+await engine(operator, "respondBySig", resposta);
 await engine(agentB, "bid", [id, sacado.address, brl(94200), brl(3000)]);
 console.log("  B: adianta R$ 94.200, garantia R$ 3.000, pontua 95.700");
 await engine(agentA, "bid", [id, sacado.address, brl(93800), brl(5000)]);
