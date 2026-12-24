@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Demo do zero: compila, publica contratos novos, sobe a interface e roda o
-# exemplo de R$ 100.000 com os três ataques. Precisa de Node 22, pnpm e Docker.
+# Demo do zero: compila, publica contratos novos, semeia dados variados (com as
+# recusas em transação) e sobe a interface. Precisa de Node 22, pnpm e Docker.
 #
 #   pnpm demo              rede LOCAL (fork da testnet; sem saldo, sem conta)
 #   pnpm demo --testnet    Robinhood testnet (precisa de ETH de teste na chave)
+#   --e2e                  depois, percorre o ciclo pelos formulários da interface
 #   --exit                 encerra ao terminar (senão a interface fica no ar)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODE=local; STAY=1
-for a in "$@"; do case "$a" in --testnet) MODE=testnet ;; --exit) STAY=0 ;; esac; done
+MODE=local; STAY=1; E2E=0
+for a in "$@"; do case "$a" in --testnet) MODE=testnet ;; --exit) STAY=0 ;; --e2e) E2E=1 ;; esac; done
 
 IMG=ghcr.io/foundry-rs/foundry@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46
 RH=https://rpc.testnet.chain.robinhood.com
@@ -32,6 +33,9 @@ fi
 [ -d node_modules ] || pnpm install --frozen-lockfile
 echo "== compilando contratos"; scripts/forge.sh build >.data/forge.log 2>&1 || { tail -20 .data/forge.log; exit 1; }
 
+# Compila antes de subir a cadeia local: os dois juntos estouram máquina com pouca RAM.
+echo "== compilando a interface"; pnpm run build >.data/build.log 2>&1 || { tail -30 .data/build.log; exit 1; }
+
 if [ "$MODE" = local ]; then
   export RPC_URL=http://127.0.0.1:8546 KEY_FILE="$HOME_DV/local.key"
   [ -f "$KEY_FILE" ] || node -e 'import("viem/accounts").then(a=>require("fs").writeFileSync(process.argv[1],a.generatePrivateKey(),{mode:0o600}))' "$KEY_FILE"
@@ -48,11 +52,20 @@ fi
 
 echo "== publicando contratos novos ($MODE)"
 export DEPLOY_OUT=".data/deployment-$MODE.json" DEPLOYMENT=".data/deployment-$MODE.json"
-node scripts/deploy-testnet.mjs
-echo "== interface"; pnpm run build >.data/build.log 2>&1 || { tail -30 .data/build.log; exit 1; }
+rm -f .data/deployment-"$MODE"*.json   # reset limpo
+[ "$MODE" = local ] && rm -f .data/31337-*.json
+node scripts/deploy-testnet.mjs >.data/deploy.log 2>&1 || { tail -20 .data/deploy.log; exit 1; }
+echo "== semeando duplicatas de demonstração (uns 6 minutos)"
+node scripts/seed.mjs >.data/seed.log 2>&1 || { tail -20 .data/seed.log; exit 1; }
+tail -1 .data/seed.log
 node_modules/.bin/next start -H 127.0.0.1 -p "${PORT:-3000}" >.data/app.log 2>&1 & PIDS+=($!)
 export APP="http://127.0.0.1:${PORT:-3000}"
 wait_http "$APP"
-echo "== exemplo de R\$ 100.000 e ataques (uns 6 minutos)"
-node scripts/ui-e2e.mjs
-if [ "$STAY" = 1 ]; then echo "Interface no ar em $APP — Ctrl+C encerra."; wait "${PIDS[-1]}"; fi
+if [ "$E2E" = 1 ]; then echo "== ciclo pela interface (uns 6 minutos)"; node scripts/ui-e2e.mjs; fi
+cat <<FIM
+
+Abra $APP e clique em "Ver como funciona".
+Confira: 1) A 96.300 x B 95.700   2) cascata 96.000 → 4.000 → 98.760
+         3) lista com estados variados   4) Prova pública: recusas em transação
+FIM
+if [ "$STAY" = 1 ]; then echo "Interface no ar — Ctrl+C encerra."; wait "${PIDS[-1]}"; fi

@@ -90,7 +90,7 @@ export async function submitInvoice(f: FormData) {
       throw e;
     }
     const id = (await read<any[]>("config"))[6] as bigint;
-    update((s) => void (s.notes[String(id)] = { numero, sacadoNome: cadastro?.nome ?? "Sacado com carteira própria", setor: cadastro?.setor, rating: cadastro?.rating ?? "B", termDays }));
+    update((s) => void (s.notes[String(id)] = { numero, sacadoNome: cadastro?.nome ?? "Sacado com carteira própria", setor: cadastro?.setor, rating: cadastro?.rating ?? "B", termDays, fornecedor: "Embalagens Boa Safra (fictícia)" }));
     return `Duplicata registrada (#${id}). Falta a confirmação do sacado.`;
   });
 }

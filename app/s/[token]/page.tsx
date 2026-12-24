@@ -33,7 +33,7 @@ export default async function Sacado({ params }: { params: Promise<{ token: stri
       <h1>Você deve esta duplicata?</h1>
       <div className="campos">
         <div><span>Valor</span><b>{brl(i.face)}</b></div>
-        <div><span>Vencimento</span><b>{when(i.due)}</b></div>
+        <div><span>Vencimento{Number(i.due) - Date.now() / 1000 < 86_400 ? " (comprimido no demo)" : ""}</span><b>{when(i.due)}</b></div>
         <div><span>Fornecedor</span><b>{note.fornecedor ?? "Fornecedor (fictício)"}</b></div>
       </div>
       <p>Nota {note.numero} · carteira do fornecedor {short(i.supplier)} · sua carteira {short(i.sacado)}</p>

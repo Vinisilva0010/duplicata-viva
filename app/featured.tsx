@@ -22,7 +22,10 @@ async function pick(): Promise<{ i: Invoice; offers: Offer[] }> {
   }
   const cut = new Set(log.filter((l) => l.eventName === "Settled" && l.args.collateralCut > 0n).map((l) => l.args.id));
   const both = [...byId].filter(([, m]) => m.size === 2).map(([id]) => id).reverse();
-  const id = both.find((x) => cut.has(x)) ?? both[0];
+  // Só a duplicata canônica de R$ 100.000 explica o mecanismo aqui em cima.
+  const full = await Promise.all(both.map(getInvoice));
+  const canon = full.filter((x) => x.face === 20_000n * U).map((x) => x.id);
+  const id = canon.find((x) => cut.has(x)) ?? canon[0];
   if (id === undefined)
     return { i: EXAMPLE, offers: [{ name: "A", advance: 18_760n * U, collateral: 1_000n * U }, { name: "B", advance: 18_840n * U, collateral: 600n * U }] };
   return { i: await getInvoice(id), offers: ["A", "B"].map((n) => byId.get(id)!.get(n)!) };
@@ -47,7 +50,7 @@ export async function Featured() {
   return (
     <>
       <div className="cab">
-        <h1>Quem dá o preço trava garantia.<br />Se o sacado paga menos, ela paga primeiro.</h1>
+        <h1>Duplicata confirmada. Agentes disputam travando garantia.<br />Se o sacado paga menos, ela perde antes do investidor.</h1>
         {real ? <Link href={`/prova/${i.id}`}>conferir na cadeia: {title} →</Link> : <Stamp tone="pend">exemplo do plano, ainda sem leilão na cadeia</Stamp>}
       </div>
       <ol className="jornada">

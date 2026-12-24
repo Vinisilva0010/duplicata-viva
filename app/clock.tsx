@@ -18,7 +18,7 @@ export function Clock({ until }: { until: number }) {
     return () => clearInterval(t);
   }, [until, router]);
   if (left === null) return <span>…</span>;
-  return <span className={left ? "warn" : "mut"}>{left ? `${Math.floor(left / 60)}m ${String(left % 60).padStart(2, "0")}s` : "encerrado"}</span>;
+  return <span className={left ? "warn" : "mut"}>{left >= 86_400 ? `${Math.floor(left / 86_400)}d ${Math.floor((left % 86_400) / 3600)}h` : left >= 3600 ? `${Math.floor(left / 3600)}h ${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}m` : left ? `${Math.floor(left / 60)}m ${String(left % 60).padStart(2, "0")}s` : "encerrado"}</span>;
 }
 
 /** Atualiza o quadro sozinho. */
