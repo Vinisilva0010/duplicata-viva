@@ -3,6 +3,7 @@
 import { createPublicClient, createWalletClient, http, formatEther } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 const { RPC_URL, KEY_FILE, GRACE_SECS = "5" } = process.env;
 const probe = createPublicClient({ transport: http(RPC_URL) });
@@ -19,15 +20,16 @@ async function deploy(name, args = []) {
   const r = await pub.waitForTransactionReceipt({ hash });
   if (r.status !== "success") throw new Error(`deploy ${name} falhou`);
   console.log(`${name} ${r.contractAddress} tx ${hash}`);
-  return { address: r.contractAddress, tx: hash };
+  return { address: r.contractAddress, tx: hash, block: Number(r.blockNumber) };
 }
 
 const before = await pub.getBalance({ address: account.address });
 const token = await deploy("MockUSDG");
 const engine = await deploy("Engine", [account.address, token.address, account.address, BigInt(GRACE_SECS), 10_000_000n]);
-mkdirSync(new URL("../deployments", import.meta.url), { recursive: true });
+const out = resolve(process.env.DEPLOY_OUT ?? `deployments/${id}.json`);
+mkdirSync(dirname(out), { recursive: true });
 writeFileSync(
-  new URL(`../deployments/${id}.json`, import.meta.url),
+  out,
   JSON.stringify({ chainId: id, operator: account.address, mockUSDG: token, engine, note: "mUSDG é MOCK; motor é o porte Solidity" }, null, 2) + "\n",
 );
 console.log(`gasto: ${formatEther(before - (await pub.getBalance({ address: account.address })))} ETH`);

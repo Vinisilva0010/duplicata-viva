@@ -7,7 +7,8 @@
   },
   "engine": {
     "address": "0xc073f3871efaa48c1d185259c97637df12a8500f",
-    "tx": "0xd92a4a0a1a5f39b401855292f7f4e07f4614aef3dffd40efb56f32bb9d45449c"
+    "tx": "0xd92a4a0a1a5f39b401855292f7f4e07f4614aef3dffd40efb56f32bb9d45449c",
+    "block": 168459648
   },
   "note": "mUSDG é MOCK; motor é o porte Solidity"
 }

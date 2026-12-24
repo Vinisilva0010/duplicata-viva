@@ -8,7 +8,17 @@ Somente testnet. Registradora, Pix, hedge cambial e histórico semeado são simu
 
 ## Estado atual (24/12/2026)
 
-- Funciona: motor de leilão/risco em Rust (Stylus) com testes, e o ciclo do exemplo num **devnode Nitro local**.
-- **Em testnet pública (Robinhood Chain):** porte Solidity mínimo, porque a ativação Stylus está pausada lá (`docs/decisoes/0002-stylus-ativacao-pausada.md`). Endereços e transações em `docs/prova-testnet.md`.
-- `mUSDG` é um token **mock**; câmbio, sacado e prazos são **simulados**.
-- Testes: `scripts/check.sh`.
+Protótipo em testnet, **sem valor real**. Detalhes e limites em `RELATORIO-FINAL.md`.
+
+- Robinhood Chain testnet: porte Solidity do motor, session key do agente e interface (`docs/prova-testnet.md`).
+- Motor de referência em Rust/Stylus: testado e rodando em devnode local; a ativação Stylus está pausada nas testnets públicas (`docs/decisoes/0002-stylus-ativacao-pausada.md`).
+- `mUSDG` é token **mock**; câmbio, sacado, notas e prazos são **simulados**.
+
+## Rodar
+
+```
+pnpm install --frozen-lockfile
+pnpm demo              # fork local da testnet, sem saldo nem conta
+pnpm demo --testnet    # precisa de ETH de teste (variáveis em .env.example)
+scripts/check.sh       # testes e build
+```
