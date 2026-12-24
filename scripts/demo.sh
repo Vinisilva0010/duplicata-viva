@@ -19,14 +19,17 @@ cleanup() {
   for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || true; done
   docker rm -f dv-anvil >/dev/null 2>&1 || true
 }
+# Ubuntu sem `corepack enable`: usa o pnpm pelo corepack.
+command -v pnpm >/dev/null || pnpm() { corepack pnpm "$@"; }
 trap cleanup EXIT INT TERM
 wait_http() { for _ in $(seq 1 60); do curl -s -o /dev/null -m 2 "$@" && return 0; sleep 1; done; echo "não subiu: $*" >&2; exit 1; }
 rpc() { curl -s -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$2\",\"params\":$3}" "$1"; }
 
 # DNS que não resolve robinhood.com: usa o proxy local.
 if ! getent hosts rpc.testnet.chain.robinhood.com >/dev/null; then
-  node scripts/rpc-proxy.mjs >.data/proxy.log 2>&1 & PIDS+=($!)
   RH=http://127.0.0.1:8548
+  # Reaproveita o proxy de um `pnpm dev` já aberto; dois não cabem na mesma porta.
+  if ! curl -s -o /dev/null -m 2 "$RH"; then node scripts/rpc-proxy.mjs >.data/proxy.log 2>&1 & PIDS+=($!); fi
   wait_http "$RH"
 fi
 
