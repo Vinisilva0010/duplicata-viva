@@ -1,4 +1,4 @@
-import { actors, allInvoices, brl, engineAbi, events, fee, pub, ENGINE } from "../lib/chain";
+import { enderecos, allInvoices, brl, engineAbi, events, fee, pub, ENGINE } from "../lib/chain";
 import { load, noteOf } from "../lib/store";
 import { submitInvoice, supplierAction } from "../lib/actions";
 import { Live } from "../clock";
@@ -8,7 +8,7 @@ import { demo } from "../lib/demo";
 import { UsarDesteNavegador } from "../carteira";
 
 export default async function Supplier({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const me = actors().supplier.address;
+  const me = enderecos().supplier;
   const [all, log] = await Promise.all([allInvoices(), events()]);
   const mine = all.filter((i) => i.supplier === me);
   const receipts = log.filter((l) => l.eventName === "Released");

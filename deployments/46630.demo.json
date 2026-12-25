@@ -1,4 +1,11 @@
 {
+  "publico": {
+    "fornecedor": "0x86039a870dFe1C76F12A04f3816a87a2242e2F13",
+    "investidor1": "0xC6d564b404BCB27623Ceb1a840C1fDaFeae3Ef02",
+    "investidor2": "0xDD0E063dEEabd1439e8C36AfaE30E60Ba9BB6b8E",
+    "A": "0xAAde625811E659f0AD12Ae180837cE3c18bbF88A",
+    "B": "0x8E112058DDccefef1A8797d9eACa00D8A2b1809c"
+  },
   "sacados": [
     {
       "slug": "ancora",

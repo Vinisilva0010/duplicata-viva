@@ -1,11 +1,12 @@
 import "server-only";
 import { createPublicClient, createWalletClient, http, keccak256, toHex, parseEventLogs, formatUnits, parseUnits, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { engineAbi as baseAbi, tokenAbi } from "../../scripts/abi.mjs";
 import { eventsAbi } from "./events";
+import { demo } from "./demo";
 
 /** Câmbio SIMULADO. */
 export const BRL_PER_USDG = 5;
@@ -25,7 +26,13 @@ export const chain = { id: CHAIN_ID, name: NETWORK, nativeCurrency: { name: "ETH
 export const pub = createPublicClient({ chain, transport: http(RPC_URL, { batch: true, retryCount: 5 }), pollingInterval: 400 });
 
 // Carteiras de TESTE derivadas de uma chave descartável que fica fora do repositório.
-const root = () => readFileSync(process.env.KEY_FILE ?? join(homedir(), ".duplicata-viva/operator.key"), "utf8").trim();
+const keyFile = () => process.env.KEY_FILE ?? join(/*turbopackIgnore: true*/ homedir(), ".duplicata-viva/operator.key");
+/** Sem a chave de teste (clone novo), a interface só lê a testnet. */
+export const soLeitura = () => !existsSync(keyFile());
+const root = () => {
+  if (soLeitura()) throw new Error("Modo somente leitura: esta máquina não tem a chave de teste. Para escrever, rode pnpm demo (rede local).");
+  return readFileSync(keyFile(), "utf8").trim();
+};
 export const rootAccount = () => privateKeyToAccount(root() as Hex);
 export const derive = (role: string) => privateKeyToAccount(keccak256(toHex(`${root()}:${role}`)));
 export const actors = () => ({
@@ -34,6 +41,17 @@ export const actors = () => ({
   investor1: derive("investidor-1"),
   investor2: derive("investidor-2"),
 });
+
+/** Só endereços, para as telas de leitura. */
+export function enderecos() {
+  if (soLeitura()) {
+    const p = demo().publico;
+    if (!p) throw new Error("Este deploy não publicou os endereços de leitura.");
+    return { supplier: p.fornecedor, investor1: p.investidor1, investor2: p.investidor2 };
+  }
+  const a = actors();
+  return { supplier: a.supplier.address, investor1: a.investor1.address, investor2: a.investor2.address };
+}
 
 export async function send(account: ReturnType<typeof derive>, functionName: string, args: unknown[] = [], address: Address = ENGINE, abi: any = engineAbi) {
   const { request } = await pub.simulateContract({ account, address, abi, functionName, args });
